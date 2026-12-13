@@ -1,0 +1,3469 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>總裁的火葬場：遲來的深情比草賤 — 落魄總裁隨機出題多結局版</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0a080d;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      color: #f8fafc;
+    }
+
+    /* 外層滿版深黑劇院背景並置中 */
+    #viewport-wrapper {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #181124 0%, #0a080d 100%);
+      overflow: hidden;
+    }
+
+    /* 嚴格鎖定 16:9 內部舞台 (1280px x 720px) */
+    #stage {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      overflow: hidden;
+      background: #0d0a14;
+      border-radius: 12px;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.96), 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+      transform-origin: center center;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .serif-title {
+      font-family: "Songti TC", "PMingLiU", "Noto Serif TC", Georgia, serif;
+    }
+
+    /* 國中七年級標準斜體變數 x */
+    .math-var {
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      padding: 0 2px;
+      display: inline-block;
+    }
+
+    /* 標準上下分數線排版 (.frac) */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      line-height: 1.08;
+    }
+    .frac .num {
+      font-size: 0.78em;
+      padding: 0 4px 2px 4px;
+      white-space: nowrap;
+    }
+    .frac .den {
+      font-size: 0.78em;
+      border-top: 1.5px solid currentColor;
+      padding: 2px 4px 0 4px;
+      width: 100%;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* 背景與粒子特效層 */
+    #scene-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      transition: filter 0.8s ease, background 0.8s ease;
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .grayscale-bg {
+      filter: grayscale(100%) contrast(120%) brightness(62%);
+    }
+
+    /* 頂部 HUD 狀態列與序幕封面舞台樣式 */
+    .hud-bar {
+      position: relative;
+      z-index: 10;
+      height: 52px;
+      padding: 0 18px;
+      background: rgba(9, 10, 18, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .hud-left, .hud-right, .hud-brand, .hud-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hud-tag {
+      background: linear-gradient(135deg, #e11d48, #b45309);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .hud-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+
+    .hud-ep-label {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .hud-lamps {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hud-lamp {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.25);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+    }
+
+    .hud-lamp.done {
+      background: #34d399;
+      border-color: #a7f3d0;
+    }
+
+    .hud-lamp.current {
+      background: #fbbf24;
+      border-color: #fef3c7;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      border-radius: 99px;
+      padding: 3px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .stat-pill.heart {
+      border-color: rgba(244, 114, 182, 0.45);
+    }
+
+    .ctrl-btn {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #f8fafc;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      border-color: #fbbf24;
+    }
+
+    #stage-body {
+      position: relative;
+      z-index: 5;
+      width: 1280px;
+      height: 668px;
+      flex-shrink: 0;
+    }
+
+    .cover-screen {
+      width: 1280px;
+      height: 668px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 48px 30px 48px;
+    }
+
+    .cover-cast-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 90px;
+      height: 240px;
+    }
+
+    .cover-card {
+      width: 100%;
+      max-width: 980px;
+      background: rgba(9, 10, 18, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(251, 191, 36, 0.52);
+      border-radius: 18px;
+      padding: 22px 34px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
+    }
+
+    /* ========================================================
+       1. EP.01 ~ EP.10 獨立雙階段：純劇情劇場 / 專注大字解題 / 命運分歧
+       ======================================================== */
+    .story-phase {
+      width: 1280px;
+      height: 668px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 36px 18px 36px;
+      overflow: hidden;
+    }
+    .story-phase.active {
+      display: flex;
+    }
+
+    .phase-top-bar {
+      height: 44px;
+      background: rgba(9, 10, 18, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 11px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .scene-ep-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scene-mood-badge {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fda4af;
+      background: rgba(225, 29, 72, 0.24);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      padding: 3px 11px;
+      border-radius: 99px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .phase-pill {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 3px 11px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    /* 雙人同台寬敞劇場立繪舞台 */
+    .story-cast-stage {
+      width: 100%;
+      height: 332px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 96px;
+      position: relative;
+      flex-shrink: 0;
+      padding-bottom: 6px;
+    }
+
+    .portrait-glow-ring {
+      position: absolute;
+      bottom: 12px;
+      width: 440px;
+      height: 290px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.16) 0%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .cast-actor {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: transform 0.28s ease, opacity 0.28s ease, filter 0.28s ease;
+      transform-origin: bottom center;
+      position: relative;
+      z-index: 2;
+    }
+    .cast-actor.speaking {
+      opacity: 1;
+      transform: scale(1.22) translateY(-4px);
+      filter: drop-shadow(0 16px 32px rgba(251, 191, 36, 0.35));
+    }
+    .cast-actor.listening {
+      opacity: 0.54;
+      transform: scale(1.02);
+      filter: brightness(0.75) drop-shadow(0 12px 22px rgba(0, 0, 0, 0.78));
+    }
+
+    .emotion-float-pill {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 4px 13px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+      z-index: 4;
+    }
+
+    /* 滿版視覺小說對話框（專心看劇情，超大字體） */
+    .dialogue-card {
+      height: 242px;
+      width: 100%;
+      background: rgba(9, 10, 18, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(251, 191, 36, 0.56);
+      border-radius: 16px;
+      padding: 16px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+    }
+    .dialogue-card:hover {
+      border-color: #fb7185;
+      box-shadow: 0 16px 40px rgba(225, 29, 72, 0.36);
+    }
+    .dialogue-card:active {
+      transform: scale(0.995);
+    }
+
+    @keyframes vnBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+    .vn-next-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #fda4af;
+      font-weight: 800;
+      animation: vnBounce 1.1s infinite ease-in-out;
+    }
+
+    .dialogue-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    .char-name-tag {
+      padding: 4px 14px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    .char-title-sub {
+      font-size: 15.5px;
+      color: #cbd5e1;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    .toggle-line-btn {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.88), rgba(190, 18, 60, 0.96));
+      border: 1px solid rgba(253, 164, 175, 0.55);
+      color: #ffffff;
+      padding: 6px 15px;
+      border-radius: 9px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+    .toggle-line-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .dialogue-speech {
+      font-size: 25px;
+      line-height: 1.56;
+      color: #fffbeb;
+      font-weight: 600;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      margin: auto 0;
+    }
+
+    .dialogue-bottom {
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .inner-monologue {
+      font-size: 19.5px;
+      line-height: 1.44;
+      font-style: italic;
+      color: #fcd34d;
+      font-weight: 500;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    /* ========================================================
+       獨立第二階段：專注大字解題舞台 (1280px x 668px 全寬放大)
+       ======================================================== */
+    .math-phase {
+      width: 1280px;
+      height: 668px;
+      padding: 12px 26px 14px 26px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .math-phase.active {
+      display: flex;
+    }
+
+    /* (a) 全寬放大題目卡片 (#question-box) */
+    #question-box {
+      width: 100%;
+      min-height: 158px;
+      max-height: 180px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      border-radius: 15px;
+      padding: 12px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .question-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .q-badge-left {
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.52);
+      color: #fcd34d;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 2px 12px;
+      border-radius: 7px;
+    }
+
+    .q-badge-right {
+      background: rgba(225, 29, 72, 0.26);
+      border: 1px solid rgba(244, 63, 94, 0.52);
+      color: #fda4af;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 2px 12px;
+      border-radius: 7px;
+    }
+
+    .question-body-flex {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+      margin: auto 0;
+    }
+
+    /* 題目旁邊的 78px x 78px 圓形發光頭像框 */
+    .avatar-side-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle-frame {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #312e81 0%, #0f172a 85%);
+      border: 2.5px solid #fbbf24;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.52), inset 0 0 10px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle-frame.su-theme {
+      background: radial-gradient(circle at 50% 35%, #831843 0%, #1e1b4b 85%);
+      border-color: #fb7185;
+      box-shadow: 0 0 16px rgba(251, 113, 133, 0.55), inset 0 0 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .avatar-name-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 1px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    /* 全寬放大題幹：24.5px 大字清晰好讀 */
+    .question-stem-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 24.5px;
+      line-height: 1.72;
+      color: #f8fafc;
+      font-weight: 600;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      white-space: normal;
+    }
+
+    /* (b) 全寬放大 2x2 網格四選一選項按鈕 */
+    .options-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px 18px;
+      flex-shrink: 0;
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 80px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1.5px solid rgba(148, 163, 184, 0.44);
+      border-radius: 13px;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+      text-align: left;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: #fb7185;
+      background: rgba(51, 65, 85, 0.98);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-btn.is-correct {
+      background: rgba(6, 78, 59, 0.94);
+      border-color: #34d399;
+      color: #d1fae5;
+    }
+
+    .choice-btn.is-wrong {
+      background: rgba(136, 19, 55, 0.9);
+      border-color: #fb7185;
+      color: #ffe4e6;
+    }
+
+    .choice-left-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .choice-circle-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid rgba(251, 191, 36, 0.65);
+      color: #fcd34d;
+      font-size: 17.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 選項代數式放大至 27px */
+    .choice-math-content {
+      font-size: 27px;
+      line-height: 1.65;
+      font-weight: 800;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      white-space: normal;
+    }
+
+    .choice-status-tag {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .key-cap {
+      font-size: 12px;
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.42);
+      border-radius: 5px;
+      padding: 1px 7px;
+      font-weight: 700;
+    }
+
+    /* (c) 底部回饋與顧北車逐步教學專區 */
+    .feedback-box {
+      flex: 1;
+      min-height: 204px;
+      max-height: 232px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid rgba(148, 163, 184, 0.34);
+      border-radius: 14px;
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    .feedback-box.state-correct {
+      background: rgba(6, 78, 59, 0.5);
+      border-color: rgba(52, 211, 153, 0.75);
+    }
+
+    .feedback-box.state-wrong {
+      background: linear-gradient(135deg, rgba(67, 20, 42, 0.92) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border-color: rgba(251, 191, 36, 0.72);
+    }
+
+    .feedback-content {
+      font-size: 19px;
+      line-height: 1.66;
+      color: #f1f5f9;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    /* 顧北車逐步教學互動元件 */
+    .tutor-layout {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .tutor-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tutor-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tutor-badge {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .tutor-wrong-tip {
+      font-size: 15.5px;
+      color: #fecdd3;
+      font-weight: 600;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tutor-step-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tutor-step-pill {
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #94a3b8;
+      cursor: pointer;
+    }
+    .tutor-step-pill.active {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: #fef3c7;
+    }
+    .tutor-step-pill.done {
+      background: rgba(52, 211, 153, 0.25);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    .tutor-step-card {
+      background: rgba(9, 10, 18, 0.92);
+      border-left: 4px solid #fbbf24;
+      border-radius: 0 10px 10px 0;
+      padding: 8px 14px;
+      font-size: 20px;
+      line-height: 1.62;
+      color: #fffbeb;
+      font-weight: 600;
+    }
+
+    .tutor-ctrl-btn {
+      padding: 5px 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      background: rgba(180, 83, 9, 0.35);
+      color: #fde68a;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .tutor-ctrl-btn:hover:not(:disabled) {
+      background: rgba(217, 119, 6, 0.6);
+      transform: translateY(-1px);
+    }
+    .tutor-ctrl-btn:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    .tutor-ctrl-btn.primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      border-color: #fef3c7;
+    }
+
+    /* 作答時主動呼叫顧北車的鷹架提示按鈕 */
+    .call-scaffold-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 13px;
+      border-radius: 99px;
+      border: 1.5px solid rgba(251, 191, 36, 0.78);
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.78), rgba(55, 48, 163, 0.85));
+      color: #fef3c7;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .call-scaffold-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #fde68a;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
+    }
+    .call-scaffold-btn:disabled {
+      opacity: 0.48;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .feedback-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    .next-ep-btn {
+      padding: 9px 24px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      font-weight: 800;
+      background: #1e293b;
+      color: #64748b;
+      cursor: not-allowed;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .next-ep-btn.ready {
+      background: linear-gradient(135deg, #e11d48 0%, #d97706 100%);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.52);
+    }
+    .next-ep-btn.ready:hover {
+      transform: translateY(-1px);
+    }
+
+    /* 獨立第三階段：滿版命運分歧點抉擇畫面 (EP.03 / EP.06 / EP.09) */
+    .branch-phase {
+      width: 1280px;
+      height: 668px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 42px 22px 42px;
+      overflow: hidden;
+    }
+    .branch-phase.active {
+      display: flex;
+    }
+
+    .branch-box-full {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(24, 12, 36, 0.97) 0%, rgba(10, 8, 18, 0.99) 100%);
+      border: 2px solid #f43f5e;
+      border-radius: 16px;
+      padding: 18px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 0 34px rgba(244, 63, 94, 0.42);
+      flex-shrink: 0;
+    }
+
+    .branch-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(251, 113, 133, 0.35);
+      padding-bottom: 8px;
+    }
+
+    .branch-badge {
+      background: #e11d48;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 3px 12px;
+      border-radius: 7px;
+      letter-spacing: 0.5px;
+    }
+
+    .branch-prompt {
+      font-size: 23px;
+      line-height: 1.5;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .branch-btn-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .branch-opt-btn {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1.5px solid rgba(251, 191, 36, 0.52);
+      border-radius: 12px;
+      padding: 14px 18px;
+      text-align: left;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .branch-opt-btn:hover {
+      background: rgba(190, 18, 60, 0.35);
+      border-color: #fb7185;
+      transform: translateY(-2px);
+    }
+    .branch-opt-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fffbeb;
+      line-height: 1.48;
+    }
+    .branch-opt-tag {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fda4af;
+      margin-top: 6px;
+    }
+
+    /* ========================================================
+       2. EP.11 多結局終局畫面 (1280 x 668 無溢位 + 結局圖鑑切換)
+       ======================================================== */
+    .ending-screen {
+      width: 1280px;
+      height: 668px;
+      display: none;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      padding: 14px 20px;
+    }
+    .ending-screen.active {
+      display: grid;
+    }
+
+    .ending-left-card {
+      background: rgba(9, 10, 18, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 15px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 640px;
+    }
+
+    /* 結局圖鑑切換預覽列 */
+    .ending-gallery-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.95);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .gallery-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      padding: 6px 4px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    .gallery-tab-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .gallery-tab-btn.active {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #ffffff;
+      border-color: rgba(253, 164, 175, 0.6);
+      box-shadow: 0 3px 10px rgba(225, 29, 72, 0.45);
+    }
+
+    .ending-visual-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      margin: 2px 0;
+    }
+
+    .ending-center-quote {
+      text-align: center;
+    }
+
+    .ending-title {
+      font-size: 27px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 1.5px;
+      margin: 2px 0 6px 0;
+    }
+
+    .ending-line {
+      width: 90px;
+      height: 3px;
+      background: #e11d48;
+      margin: 0 auto 8px auto;
+    }
+
+    .ending-poem {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #fef3c7;
+      font-weight: 600;
+    }
+
+    .ending-story-note {
+      background: rgba(24, 24, 34, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 11px;
+      padding: 12px 15px;
+      font-size: 16.5px;
+      line-height: 1.62;
+      color: #f1f5f9;
+    }
+
+    .ending-right-card {
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      border-radius: 15px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 640px;
+    }
+
+    .mindset-item {
+      background: rgba(9, 10, 18, 0.92);
+      border-left: 4px solid #fbbf24;
+      border-radius: 0 8px 8px 0;
+      padding: 8px 12px;
+      margin-bottom: 7px;
+    }
+
+    .mindset-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 2px;
+    }
+
+    .mindset-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .replay-btn {
+      background: linear-gradient(135deg, #e11d48 0%, #d97706 100%);
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 9px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.5);
+      flex-shrink: 0;
+    }
+    .replay-btn:hover {
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport-wrapper">
+    <div id="stage">
+      <!-- 背景與 Canvas 粒子特效層 -->
+      <div id="scene-bg"></div>
+      <canvas id="fx-canvas" width="1280" height="720"></canvas>
+
+      <!-- 頂部 HUD 狀態列 (固定高度 52px) -->
+      <header class="hud-bar">
+        <div class="hud-left">
+          <div class="hud-brand">
+            <span class="hud-tag">落魄總裁篇</span>
+            <h1 class="serif-title hud-title">《總裁的火葬場：遲來的深情比草賤》</h1>
+          </div>
+
+          <div class="hud-progress-wrap">
+            <span id="hud-ep-label" class="hud-ep-label">序幕 • 10幕挑戰</span>
+            <div id="hud-lamps" class="hud-lamps"></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="stat-pill">
+            <span style="color:#fda4af;">💔 悔恨值</span>
+            <span id="hud-regret" style="color:#fcd34d; font-size:14.5px;">0</span>
+          </div>
+          <div class="stat-pill heart">
+            <span style="color:#f9a8d4;">💗 心動值</span>
+            <span id="hud-heart" style="color:#f472b6; font-size:14.5px;">0</span>
+          </div>
+          <button class="ctrl-btn" onclick="toggleAudio()">
+            <span id="bgm-icon">🔇</span>
+            <span id="bgm-label">悲情配樂：關</span>
+          </button>
+          <button class="ctrl-btn" onclick="toggleFullScreen()">⛶ 全螢幕</button>
+        </div>
+      </header>
+
+      <div id="stage-body">
+        <!-- 0. 序幕封面畫面 -->
+        <section id="cover-screen" class="cover-screen">
+          <div class="cover-cast-row">
+            <div id="cover-ceo-holder" style="width:205px; height:220px;"></div>
+            <div id="cover-wife-holder" style="width:205px; height:220px;"></div>
+          </div>
+
+          <div class="cover-card">
+            <span class="phase-pill">落魄總裁 × 7-ELEVEN「i珍食」× 10幕一元一次式複習</span>
+            <h2 class="serif-title" style="font-size:34px; font-weight:900; color:#fffbeb; letter-spacing:2px;">
+              《總裁的火葬場：遲來的深情比草賤》
+            </h2>
+            <p style="font-size:18px; line-height:1.68; color:#e2e8f0; max-width:860px;">
+              昔日高冷的顧北車破產後淪為住頂樓加蓋、跑外送的落魄總裁，每晚八點準時包下整架 7-ELEVEN「i珍食」送給設計總監前妻蘇晚晴。先專心看大字劇情，再進入全寬解題挑戰——答錯時顧北車還會親自逐步教學！
+            </p>
+            <button class="replay-btn" style="font-size:17.5px; padding:12px 34px; border-radius:12px;" onclick="startStory()">
+              ▶ 開始第一幕（隨機出題・4種結局）
+            </button>
+          </div>
+        </section>
+
+        <!-- 1A. 第一階段：專心看劇情（滿版 1280 x 668 雙人劇場） -->
+        <main id="story-phase" class="story-phase">
+          <div class="phase-top-bar">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <span class="phase-pill">🎬 劇情劇場</span>
+              <div class="scene-ep-title">
+                <span id="left-ep-code" style="color:#fb7185;">EP.01</span>
+                <span style="color:#475569; margin:0 6px;">|</span>
+                <span id="left-ep-name" class="serif-title">破產清算，變賣最後資產</span>
+              </div>
+              <span id="left-mood-badge" class="scene-mood-badge">落魄窘迫 × 傲嬌冷豔</span>
+            </div>
+            <button class="ctrl-btn" style="font-size:13px; border-color:rgba(251,191,36,0.55); color:#fde68a;" onclick="showMathPhase()">
+              直接進入解題挑戰 ▶
+            </button>
+          </div>
+
+          <div class="story-cast-stage">
+            <div class="portrait-glow-ring"></div>
+            <span id="emotion-float-pill" class="emotion-float-pill">委屈泛淚</span>
+            <div id="story-actor-gu" class="cast-actor speaking"></div>
+            <div id="story-actor-su" class="cast-actor listening"></div>
+          </div>
+
+          <div id="dialogue-card" class="dialogue-card" onclick="advanceStoryDialogue()" title="點擊對話框推進下一句台詞">
+            <div class="dialogue-top">
+              <div>
+                <span id="speaker-name-badge" class="char-name-tag" style="background:#3730a3;">顧北車</span>
+                <span id="speaker-role-text" class="char-title-sub">一夕破產的落魄總裁</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button id="prev-line-btn" class="ctrl-btn" style="padding:5px 12px; font-size:13.5px;" onclick="event.stopPropagation(); prevStoryDialogue()">◀ 上一句</button>
+                <button id="next-line-btn" class="toggle-line-btn" onclick="event.stopPropagation(); advanceStoryDialogue()">下一句 ▶</button>
+              </div>
+            </div>
+
+            <p id="dialogue-speech-text" class="dialogue-speech"></p>
+
+            <div class="dialogue-bottom">
+              <div id="dialogue-monologue" class="inner-monologue"></div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:13.5px; color:#94a3b8; font-weight:700;">
+                <span id="vn-hint-text" class="vn-next-hint">▼ 點擊對話框任意處或按空白鍵繼續下一句</span>
+                <span id="dialogue-page-num">台詞 1/2</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- 1B. 第二階段：專注大字解題與顧北車逐步教學（滿版 1280 x 668） -->
+        <section id="math-phase" class="math-phase">
+          <div class="phase-top-bar">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <span class="phase-pill" style="background:rgba(56,189,248,0.2); border-color:rgba(56,189,248,0.5); color:#7dd3fc;">📐 專注解題</span>
+              <span id="math-ep-title" class="serif-title" style="font-size:18px; font-weight:800; color:#f8fafc;">EP.01 ｜ 破產清算，變賣最後資產</span>
+              <span id="math-skill-badge" class="q-badge-right">文字語意列式</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="ctrl-btn" style="font-size:13px;" onclick="showStoryPhase()">
+                ◀ 回顧本幕劇情
+              </button>
+              <button class="ctrl-btn" style="font-size:13px; border-color:rgba(251,191,36,0.55); color:#fde68a;" onclick="rerollCurrentQuestion()" title="重新隨機生成本題數字">
+                🎲 隨機換數字
+              </button>
+            </div>
+          </div>
+
+          <div id="question-box">
+            <div class="question-meta-row">
+              <span class="q-badge-left">劇情數學挑戰（支援滑鼠點選或鍵盤 1～4）</span>
+              <button id="call-gu-scaffold-btn" type="button" class="call-scaffold-btn" onclick="callGuScaffold()">
+                🙋 呼叫顧北車・鷹架提示 (0/3) [H]
+              </button>
+            </div>
+
+            <div class="question-body-flex">
+              <div class="avatar-side-wrap">
+                <div id="question-avatar-frame" class="avatar-circle-frame"></div>
+                <span id="question-avatar-label" class="avatar-name-pill">顧北車</span>
+              </div>
+              <div id="question-stem" class="question-stem-text"></div>
+            </div>
+          </div>
+
+          <div id="options-grid" class="options-grid"></div>
+
+          <div id="feedback-box" class="feedback-box">
+            <div id="feedback-content" class="feedback-content">
+              💡 請選出正確的一元一次式列式或化簡結果（點擊選項或按鍵盤 1～4）。如果不小心答錯，落魄總裁<strong>顧北車</strong>會親自為你一步步拆解！
+            </div>
+            <div class="feedback-action-bar">
+              <span id="feedback-subhint" style="font-size:14px; color:#94a3b8; font-weight:700;">首次答對可得 +100 悔恨值</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div id="tutor-controls" style="display:none; align-items:center; gap:6px;"></div>
+                <button id="next-ep-btn" class="next-ep-btn" disabled onclick="goNextEpisode()">
+                  解鎖下一幕 ▶
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1C. 命運分歧點獨立抉擇畫面（EP.03 / EP.06 / EP.09 解題後觸發） -->
+        <section id="branch-phase" class="branch-phase">
+          <div class="phase-top-bar">
+            <span class="phase-pill" style="background:rgba(225,29,72,0.28); border-color:rgba(251,113,133,0.6); color:#fecdd3;">⚡ 命運分歧點</span>
+            <span id="branch-step-label" style="font-size:15px; color:#fde68a; font-weight:800;">命運分歧 1 / 3</span>
+          </div>
+
+          <div class="story-cast-stage" style="height:290px;">
+            <div class="portrait-glow-ring"></div>
+            <div id="branch-actor-gu" class="cast-actor speaking"></div>
+            <div id="branch-actor-su" class="cast-actor speaking"></div>
+          </div>
+
+          <div class="branch-box-full">
+            <div class="branch-header">
+              <span class="branch-badge">⚡ 決定兩人最終結局的關鍵抉擇</span>
+              <span style="font-size:14px; color:#fda4af; font-weight:700;">選擇將影響 💔 悔恨值 與 💗 心動值</span>
+            </div>
+            <p id="branch-prompt-text" class="branch-prompt"></p>
+            <div id="branch-btn-list" class="branch-btn-list"></div>
+            <div id="branch-reaction-area" style="display:none; flex-direction:column; gap:10px;">
+              <div id="branch-reaction-speech" style="font-size:22px; line-height:1.55; color:#fffbeb; font-weight:700;"></div>
+              <div id="branch-reaction-thought" style="font-size:18px; color:#fcd34d; font-style:italic;"></div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="next-ep-btn ready" onclick="proceedAfterBranch()">進入下一幕劇情 ▶</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. EP.11 多結局終局畫面 -->
+        <section id="ending-screen" class="ending-screen">
+          <div class="ending-left-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span id="ending-route-badge" style="background:#be123c; color:#fff; font-size:12.5px; font-weight:900; padding:4px 12px; border-radius:6px;">
+                🏆 本局解鎖結局
+              </span>
+              <span id="ending-location-text" style="font-size:13px; color:#cbd5e1; font-weight:700;">📍 國際機場外・傾盆暴雨夜</span>
+            </div>
+
+            <!-- 🏆 4 種結局圖鑑切換預覽列 -->
+            <div class="ending-gallery-tabs">
+              <button id="tab-bad" class="gallery-tab-btn" onclick="previewEnding('bad')">💔 Bad End<br/>餘生再無晚晴</button>
+              <button id="tab-normal" class="gallery-tab-btn" onclick="previewEnding('normal')">📋 Normal End<br/>先領號碼牌</button>
+              <button id="tab-sweet" class="gallery-tab-btn" onclick="previewEnding('sweet')">🌸 Sweet End<br/>遲來的偏愛</button>
+              <button id="tab-queen" class="gallery-tab-btn" onclick="previewEnding('queen')">👑 Queen End<br/>我就是豪門</button>
+            </div>
+
+            <!-- 終局雙角色視覺 -->
+            <div class="ending-visual-row">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+                <div id="ending-ceo-art" style="width:205px; height:220px; flex-shrink:0;"></div>
+                <span id="ending-ceo-caption" style="font-size:13px; color:#fca5a5; font-weight:800;">顧北車</span>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+                <div id="ending-wife-avatar" class="avatar-circle-frame su-theme"></div>
+                <span id="ending-wife-caption" style="font-size:13px; color:#fda4af; font-weight:800;">蘇晚晴</span>
+              </div>
+            </div>
+
+            <div class="ending-center-quote">
+              <h2 id="ending-title-text" class="serif-title ending-title">BAD END《餘生再無晚晴》</h2>
+              <div id="ending-divider" class="ending-line"></div>
+              <p id="ending-poem-text" class="serif-title ending-poem"></p>
+            </div>
+
+            <div id="ending-story-note" class="ending-story-note"></div>
+          </div>
+
+          <div class="ending-right-card">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <h3 class="serif-title" style="font-size:19px; color:#fde68a; font-weight:800;">
+                  📜 一元一次式列式與化簡・五大避坑心法
+                </h3>
+                <div style="font-size:13px; color:#e2e8f0; font-weight:700;">
+                  首答全對：<strong id="final-correct-num" style="color:#34d399; font-size:16px;">10</strong>/10 ｜
+                  💔<strong id="final-regret-num" style="color:#fb7185;">0</strong> 💗<strong id="final-heart-num" style="color:#f472b6;">0</strong>
+                </div>
+              </div>
+
+              <div class="mindset-item" style="border-left-color:#fb7185;">
+                <div class="mindset-title">1. 同類項才合併：一次項與常數項分開算</div>
+                <div class="mindset-desc">含相同文字符號的項係數相加減，常數項與常數項合併，絕不可把 <strong>−3<span class="math-var">x</span> + 5</strong> 誤併成 2<span class="math-var">x</span>。</div>
+              </div>
+
+              <div class="mindset-item" style="border-left-color:#fbbf24;">
+                <div class="mindset-title">2. 負號去括號全變號：正變負、負變正</div>
+                <div class="mindset-desc">例如 <strong>8<span class="math-var">x</span> − (3<span class="math-var">x</span> − 7) = 8<span class="math-var">x</span> − 3<span class="math-var">x</span> + 7 = 5<span class="math-var">x</span> + 7</strong>，括號內每一項都要變號。</div>
+              </div>
+
+              <div class="mindset-item" style="border-left-color:#34d399;">
+                <div class="mindset-title">3. 分配律每項都要乘：不可漏乘常數項</div>
+                <div class="mindset-desc">例如 <strong>3(4<span class="math-var">x</span> − 5) = 12<span class="math-var">x</span> − 15</strong>，括號外係數須乘遍括號內每一項。</div>
+              </div>
+
+              <div class="mindset-item" style="border-left-color:#38bdf8;">
+                <div class="mindset-title">4. 分數相減分子加括號：避免減法變號陷阱</div>
+                <div class="mindset-desc">通分相減時分子務必先加括號再變號，如 <strong>2(5<span class="math-var">x</span> + 2) − 3(<span class="math-var">x</span> − 4) = 10<span class="math-var">x</span> + 4 − 3<span class="math-var">x</span> + 12</strong>。</div>
+              </div>
+
+              <div class="mindset-item" style="border-left-color:#c084fc; margin-bottom:0;">
+                <div class="mindset-title">5. 式子化簡不可去分母：沒有等號別亂乘</div>
+                <div class="mindset-desc">「式子化簡」不是「解方程式」，通分合併分子後<strong>分母必須保留</strong>（例如分母 12 不可消去）。</div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.14);">
+              <span id="final-title-rank" style="font-size:13.5px; color:#34d399; font-weight:800;">
+                🏆 稱號【數學滿級・虐戀操盤手】
+              </span>
+              <button class="replay-btn" onclick="restartStory()">↻ 重新洗牌挑戰不同結局</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================
+       1. 嚴格 16:9 舞台縮放 (1280 x 720, window.onresize + ResizeObserver)
+       ======================================================== */
+    function fitStageScale() {
+      const stage = document.getElementById('stage');
+      const vw = window.innerWidth || document.documentElement.clientWidth;
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const scale = Math.min(vw / 1280, vh / 720);
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    window.onresize = fitStageScale;
+    const ro = new ResizeObserver(() => fitStageScale());
+    ro.observe(document.documentElement);
+    window.addEventListener('load', fitStageScale);
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    /* ========================================================
+       2. HTML5 Canvas 動態粒子氛圍 (金粉 gold / 櫻花 petal / 雨絲 rain / 皇冠金星 crown)
+       ======================================================== */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let fxMode = 'gold';
+    let fxList = [];
+
+    function setParticles(mode) {
+      fxMode = mode;
+      fxList = [];
+      if (mode === 'none') return;
+      const count = mode === 'rain' ? 95 : 46;
+      for (let i = 0; i < count; i++) {
+        if (mode === 'rain') {
+          fxList.push({
+            x: Math.random() * 1340,
+            y: Math.random() * 720,
+            len: 26 + Math.random() * 24,
+            vy: 11 + Math.random() * 6,
+            vx: -2.2,
+            a: 0.22 + Math.random() * 0.25
+          });
+        } else if (mode === 'gold' || mode === 'crown') {
+          fxList.push({
+            x: Math.random() * 1280,
+            y: Math.random() * 720,
+            r: mode === 'crown' ? (2 + Math.random() * 2.8) : (1.5 + Math.random() * 2.2),
+            vy: -0.4 - Math.random() * 0.55,
+            vx: (Math.random() - 0.5) * 0.4,
+            a: 0.3 + Math.random() * 0.5
+          });
+        } else if (mode === 'petal') {
+          fxList.push({
+            x: Math.random() * 1280,
+            y: Math.random() * 720,
+            w: 6.5 + Math.random() * 5,
+            h: 3.5 + Math.random() * 3,
+            ang: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.03,
+            vy: 0.85 + Math.random() * 1.1,
+            vx: -0.5 - Math.random() * 0.7,
+            a: 0.38 + Math.random() * 0.38
+          });
+        }
+      }
+    }
+
+    function loopParticles() {
+      fxCtx.clearRect(0, 0, 1280, 720);
+      if (fxMode === 'rain') {
+        fxCtx.lineWidth = 1.4;
+        for (const p of fxList) {
+          fxCtx.strokeStyle = `rgba(186, 230, 253, ${p.a})`;
+          fxCtx.beginPath();
+          fxCtx.moveTo(p.x, p.y);
+          fxCtx.lineTo(p.x + p.vx * 2.5, p.y + p.len);
+          fxCtx.stroke();
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y > 740) {
+            p.y = -40;
+            p.x = Math.random() * 1340;
+          }
+        }
+      } else if (fxMode === 'gold' || fxMode === 'crown') {
+        for (const p of fxList) {
+          fxCtx.fillStyle = fxMode === 'crown'
+            ? `rgba(251, 191, 36, ${p.a})`
+            : `rgba(253, 230, 138, ${p.a})`;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          fxCtx.fill();
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) {
+            p.y = 730;
+            p.x = Math.random() * 1280;
+          }
+        }
+      } else if (fxMode === 'petal') {
+        for (const p of fxList) {
+          fxCtx.save();
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.ang);
+          fxCtx.fillStyle = `rgba(251, 113, 133, ${p.a})`;
+          fxCtx.beginPath();
+          fxCtx.ellipse(0, 0, p.w, p.h, 0, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
+          p.x += p.vx;
+          p.y += p.vy;
+          p.ang += p.spin;
+          if (p.y > 735 || p.x < -20) {
+            p.y = -15;
+            p.x = Math.random() * 1320;
+          }
+        }
+      }
+      requestAnimationFrame(loopParticles);
+    }
+
+    /* ========================================================
+       3. Web Audio API 悲情 A 小調鋼琴旋律與答題音效
+       ======================================================== */
+    let audioCtx = null;
+    let bgmOn = false;
+    let bgmTimer = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playNote(freq, dur = 1.5, vol = 0.055) {
+      if (!bgmOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    function playSFX(ok) {
+      if (!bgmOn) return;
+      initAudio();
+      if (ok) {
+        playNote(523.25, 0.45, 0.09);
+        setTimeout(() => playNote(659.25, 0.55, 0.09), 110);
+        setTimeout(() => playNote(783.99, 0.85, 0.11), 220);
+      } else {
+        playNote(196.00, 0.35, 0.11);
+        setTimeout(() => playNote(174.61, 0.65, 0.11), 150);
+      }
+    }
+
+    function toggleAudio() {
+      initAudio();
+      bgmOn = !bgmOn;
+      const icon = document.getElementById('bgm-icon');
+      const label = document.getElementById('bgm-label');
+      if (bgmOn) {
+        icon.textContent = '🎹';
+        label.textContent = '悲情配樂：開';
+        const seq = [
+          220.00, 261.63, 329.63, 440.00,
+          174.61, 220.00, 261.63, 349.23,
+          130.81, 196.00, 261.63, 329.63,
+          164.81, 246.94, 329.63, 415.30
+        ];
+        let step = 0;
+        bgmTimer = setInterval(() => {
+          if (!bgmOn) return;
+          playNote(seq[step % seq.length], 1.7, 0.05);
+          step++;
+        }, 680);
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = '悲情配樂：關';
+        clearInterval(bgmTimer);
+      }
+    }
+
+    /* ========================================================
+       4. 高精細日系短劇漫畫風 SVG 角色繪製系統
+          支援 8 種表情：cold, tsundere, sad, shocked, crying, happy, queen, despair
+       ======================================================== */
+    const moodTextMap = {
+      cold: '冷漠高傲',
+      tsundere: '傲嬌嘴硬',
+      sad: '委屈泛淚',
+      shocked: '震驚冒汗',
+      crying: '痛哭悔恨',
+      happy: '心動微笑',
+      queen: '女王霸氣',
+      despair: '雨夜絕望'
+    };
+
+    function getCharacterSVG(charId, mood = 'cold', isAvatar = false) {
+      const w = isAvatar ? 78 : 205;
+      const h = isAvatar ? 78 : 220;
+      const vb = isAvatar ? '0 0 120 120' : '0 0 240 270';
+      const uid = `${charId}_${isAvatar ? 'av' : 'lg'}_${Math.floor(Math.random() * 100000)}`;
+
+      if (charId === 'gu') {
+        let browL = 'M 86 79 L 111 85';
+        let browR = 'M 129 85 L 154 79';
+        let mouthSVG = '<path d="M 111 124 L 129 124" stroke="#7f1d1d" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+        let pupilScale = 1;
+        let eyeLidY = 93;
+        let extraFX = '';
+
+        if (mood === 'cold') {
+          browL = 'M 86 78 L 111 85';
+          browR = 'M 129 85 L 154 78';
+          mouthSVG = '<path d="M 110 123 Q 120 121 130 124" stroke="#7f1d1d" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+        } else if (mood === 'tsundere') {
+          browL = 'M 86 75 Q 98 71 111 81';
+          browR = 'M 129 85 L 154 79';
+          mouthSVG = '<path d="M 111 124 Q 121 127 131 120" stroke="#7f1d1d" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+          extraFX = `
+            <ellipse cx="97" cy="107" rx="9" ry="4.5" fill="#fb7185" opacity="0.34"/>
+            <ellipse cx="143" cy="107" rx="9" ry="4.5" fill="#fb7185" opacity="0.34"/>
+          `;
+        } else if (mood === 'happy') {
+          browL = 'M 86 78 Q 98 74 111 80';
+          browR = 'M 129 80 Q 142 74 154 78';
+          mouthSVG = '<path d="M 109 122 Q 120 131 131 122" stroke="#be123c" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+          extraFX = `
+            <ellipse cx="97" cy="107" rx="10" ry="5" fill="#fb7185" opacity="0.38"/>
+            <ellipse cx="143" cy="107" rx="10" ry="5" fill="#fb7185" opacity="0.38"/>
+          `;
+        } else if (mood === 'sad') {
+          browL = 'M 86 85 Q 98 78 111 81';
+          browR = 'M 129 81 Q 142 78 154 85';
+          mouthSVG = '<path d="M 112 126 Q 120 123 128 126" stroke="#7f1d1d" stroke-width="2.3" fill="none" stroke-linecap="round"/>';
+          extraFX = `
+            <ellipse cx="100" cy="101" rx="8" ry="2.5" fill="#bae6fd" opacity="0.72"/>
+            <ellipse cx="140" cy="101" rx="8" ry="2.5" fill="#bae6fd" opacity="0.72"/>
+          `;
+        } else if (mood === 'shocked') {
+          browL = 'M 85 74 Q 98 67 111 76';
+          browR = 'M 129 76 Q 142 67 155 74';
+          pupilScale = 0.72;
+          mouthSVG = '<ellipse cx="120" cy="126" rx="6.5" ry="8.5" fill="#7f1d1d" stroke="#450a0a" stroke-width="1.5"/>';
+          extraFX = `
+            <path d="M 157 76 L 157 92" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M 162 80 L 162 93" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/>
+            <ellipse cx="159" cy="98" rx="2.5" ry="4" fill="#38bdf8"/>
+          `;
+        } else if (mood === 'crying') {
+          browL = 'M 86 87 Q 98 76 111 83';
+          browR = 'M 129 83 Q 142 76 154 87';
+          mouthSVG = '<path d="M 109 129 Q 120 119 131 129 Q 120 134 109 129 Z" fill="#881337" stroke="#4c0519" stroke-width="1.4"/>';
+          extraFX = `
+            <ellipse cx="99" cy="102" rx="11" ry="5.5" fill="#f43f5e" opacity="0.38"/>
+            <ellipse cx="141" cy="102" rx="11" ry="5.5" fill="#f43f5e" opacity="0.38"/>
+            <path d="M 96 102 Q 93 118 96 134" stroke="#bae6fd" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+            <path d="M 144 102 Q 147 118 144 134" stroke="#bae6fd" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+            <circle cx="96" cy="136" r="2.6" fill="#e0f2fe"/>
+            <circle cx="144" cy="136" r="2.6" fill="#e0f2fe"/>
+          `;
+        } else if (mood === 'despair' || mood === 'queen') {
+          browL = 'M 86 87 L 111 81';
+          browR = 'M 129 81 L 154 87';
+          eyeLidY = 95;
+          mouthSVG = '<path d="M 110 128 Q 120 121 130 128" stroke="#7f1d1d" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+          extraFX = `
+            <path d="M 80 78 Q 120 96 160 78 L 156 102 Q 120 110 84 102 Z" fill="#0f172a" opacity="0.36"/>
+            <path d="M 97 102 Q 95 120 97 136" stroke="#93c5fd" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M 143 102 Q 145 120 143 136" stroke="#93c5fd" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          `;
+        }
+
+        const tieSkew = (mood === 'shocked' || mood === 'crying' || mood === 'despair')
+          ? '116,162 126,162 133,222 122,235 112,220'
+          : '116,160 124,160 127,224 120,238 113,224';
+
+        /* 落魄總裁細節：在悲傷、痛哭或絕望狀態時西裝出現磨損補丁與皺褶 */
+        const fallenSuitPatch = (mood === 'sad' || mood === 'crying' || mood === 'despair')
+          ? `<rect x="64" y="212" width="18" height="14" rx="2" fill="#334155" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
+             <path d="M 155 208 L 168 220 M 166 208 L 154 219" stroke="#64748b" stroke-width="1.2"/>`
+          : '';
+
+        /* 若為 78x78 頭像，將原本 240x270 頭部中心精準映射置中 */
+        const groupTransform = isAvatar ? 'transform="translate(-56, -34) scale(0.965)"' : '';
+
+        return `
+          <svg width="${w}" height="${h}" viewBox="${vb}" style="display:block; flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="suit_${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#27272a"/>
+                <stop offset="100%" stop-color="#09090b"/>
+              </linearGradient>
+              <linearGradient id="face_${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fde8da"/>
+                <stop offset="100%" stop-color="#f1c2a8"/>
+              </linearGradient>
+              <linearGradient id="hair_${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#05070e"/>
+              </linearGradient>
+            </defs>
+
+            <g ${groupTransform}>
+              <path d="M 28 270 L 42 184 Q 65 162 98 158 L 142 158 Q 175 162 198 184 L 212 270 Z" fill="url(#suit_${uid})" stroke="#3f3f46" stroke-width="1.5"/>
+              <polygon points="96,158 144,158 120,224" fill="#e2e8f0"/>
+              <polygon points="${tieSkew}" fill="#7f1d1d"/>
+              <polygon points="96,158 76,196 106,224 120,224" fill="#18181b" stroke="#52525b" stroke-width="1"/>
+              <polygon points="144,158 164,196 134,224 120,224" fill="#18181b" stroke="#52525b" stroke-width="1"/>
+              ${fallenSuitPatch}
+              <!-- 顧北車頸部、耳朵與立體臉龐膚色底層 -->
+              <rect x="106" y="130" width="28" height="36" rx="8" fill="url(#face_${uid})"/>
+              <path d="M 106 136 Q 120 147 134 136 L 134 148 Q 120 156 106 148 Z" fill="#d49374" opacity="0.55"/>
+              <ellipse cx="79" cy="100" rx="5.5" ry="9" fill="#f1c2a8" stroke="#d49374" stroke-width="1"/>
+              <ellipse cx="161" cy="100" rx="5.5" ry="9" fill="#f1c2a8" stroke="#d49374" stroke-width="1"/>
+              <path d="M 81 80 C 81 48, 159 48, 159 80 C 159 112, 143 136, 120 142 C 97 136, 81 112, 81 80 Z" fill="url(#face_${uid})" stroke="#e2a38a" stroke-width="1.3"/>
+              <path d="M 74 88 C 70 38, 170 38, 166 88 C 161 65, 148 60, 138 76 C 132 58, 118 59, 111 78 C 103 60, 92 62, 86 80 C 81 67, 77 73, 74 88 Z" fill="url(#hair_${uid})"/>
+              <path d="M 105 56 L 101 82 L 111 72 Z" fill="#090d16"/>
+              <path d="M 126 55 L 131 80 L 120 71 Z" fill="#090d16"/>
+
+              <path d="${browL}" stroke="#090d16" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+              <path d="${browR}" stroke="#090d16" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+
+              <ellipse cx="99" cy="95" rx="9" ry="5.5" fill="#ffffff"/>
+              <ellipse cx="141" cy="95" rx="9" ry="5.5" fill="#ffffff"/>
+              <circle cx="99" cy="95" r="${4.6 * pupilScale}" fill="#0f172a"/>
+              <circle cx="141" cy="95" r="${4.6 * pupilScale}" fill="#0f172a"/>
+              <circle cx="101" cy="93.2" r="1.7" fill="#ffffff"/>
+              <circle cx="143" cy="93.2" r="1.7" fill="#ffffff"/>
+              <path d="M 88 ${eyeLidY} Q 99 ${eyeLidY - 4} 109 ${eyeLidY + 1}" stroke="#090d16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <path d="M 152 ${eyeLidY} Q 141 ${eyeLidY - 4} 131 ${eyeLidY + 1}" stroke="#090d16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+
+              <path d="M 120 95 L 117 111 L 123 113" stroke="#d49374" stroke-width="2" fill="none" stroke-linecap="round"/>
+              ${extraFX}
+              ${mouthSVG}
+            </g>
+          </svg>
+        `;
+      } else {
+        /* 傲嬌妻子「蘇晚晴」 */
+        let browL = 'M 90 83 Q 100 79 110 83';
+        let browR = 'M 130 83 Q 140 79 150 83';
+        let mouthSVG = '<path d="M 111 122 Q 120 125 129 122" stroke="#e11d48" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+        let pupilScale = 1;
+        let dressFill = '#9f1239';
+        let crownSVG = '';
+        let extraFX = '';
+
+        if (mood === 'cold') {
+          browL = 'M 90 82 L 110 85';
+          browR = 'M 130 85 L 150 82';
+          dressFill = '#1e1b4b';
+          mouthSVG = '<path d="M 112 123 L 128 123" stroke="#be123c" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+        } else if (mood === 'tsundere') {
+          browL = 'M 90 84 Q 100 80 110 84';
+          browR = 'M 130 82 Q 141 75 151 80';
+          mouthSVG = '<path d="M 110 122 Q 121 126 131 118" stroke="#e11d48" stroke-width="2.7" fill="none" stroke-linecap="round"/>';
+          extraFX = `
+            <ellipse cx="98" cy="107" rx="9.5" ry="4.5" fill="#fb7185" opacity="0.36"/>
+            <ellipse cx="142" cy="107" rx="9.5" ry="4.5" fill="#fb7185" opacity="0.36"/>
+          `;
+        } else if (mood === 'happy') {
+          browL = 'M 90 81 Q 100 76 110 81';
+          browR = 'M 130 81 Q 140 76 150 81';
+          mouthSVG = '<path d="M 109 121 Q 120 131 131 121 Z" fill="#fda4af" stroke="#e11d48" stroke-width="2"/>';
+          extraFX = `
+            <ellipse cx="97" cy="107" rx="10" ry="5" fill="#fb7185" opacity="0.42"/>
+            <ellipse cx="143" cy="107" rx="10" ry="5" fill="#fb7185" opacity="0.42"/>
+          `;
+        } else if (mood === 'queen') {
+          browL = 'M 90 83 Q 100 77 110 82';
+          browR = 'M 130 80 Q 141 73 151 78';
+          dressFill = '#78350f';
+          mouthSVG = '<path d="M 110 122 Q 121 127 132 117" stroke="#be123c" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+          crownSVG = `
+            <polygon points="96,49 103,33 113,44 120,28 127,44 137,33 144,49" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.3"/>
+            <circle cx="120" cy="42" r="2.5" fill="#e11d48"/>
+          `;
+        } else if (mood === 'sad') {
+          browL = 'M 90 86 Q 100 79 110 82';
+          browR = 'M 130 82 Q 140 79 150 86';
+          mouthSVG = '<path d="M 112 125 Q 120 122 128 125" stroke="#e11d48" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+          extraFX = `
+            <ellipse cx="100" cy="101" rx="8" ry="2.5" fill="#e0f2fe" opacity="0.8"/>
+            <ellipse cx="140" cy="101" rx="8" ry="2.5" fill="#e0f2fe" opacity="0.8"/>
+          `;
+        } else if (mood === 'shocked') {
+          browL = 'M 90 77 Q 100 71 110 78';
+          browR = 'M 130 78 Q 140 71 150 77';
+          pupilScale = 0.75;
+          mouthSVG = '<ellipse cx="120" cy="124" rx="5.5" ry="7" fill="#e11d48"/>';
+          extraFX = `<path d="M 156 78 L 156 93" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>`;
+        } else if (mood === 'crying') {
+          browL = 'M 90 87 Q 100 78 110 83';
+          browR = 'M 130 83 Q 140 78 150 87';
+          mouthSVG = '<path d="M 111 126 Q 120 120 129 126" stroke="#e11d48" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+          extraFX = `
+            <path d="M 97 102 Q 95 117 98 131" stroke="#bae6fd" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M 143 102 Q 145 117 142 131" stroke="#bae6fd" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          `;
+        } else if (mood === 'despair') {
+          browL = 'M 90 85 L 110 83';
+          browR = 'M 130 83 L 150 85';
+          dressFill = '#18181b';
+          mouthSVG = '<path d="M 112 124 L 128 124" stroke="#9f1239" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+        }
+
+        const groupTransform = isAvatar ? 'transform="translate(-56, -34) scale(0.965)"' : '';
+
+        return `
+          <svg width="${w}" height="${h}" viewBox="${vb}" style="display:block; flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="suHair_${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3b0764"/>
+                <stop offset="100%" stop-color="#090412"/>
+              </linearGradient>
+              <linearGradient id="suFace_${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff2ec"/>
+                <stop offset="100%" stop-color="#f9d2c2"/>
+              </linearGradient>
+            </defs>
+
+            <g ${groupTransform}>
+              <path d="M 66 86 C 50 148, 54 222, 68 268 L 172 268 C 186 222, 190 148, 174 86 Z" fill="url(#suHair_${uid})"/>
+              <path d="M 62 150 Q 48 185 60 225 Q 48 248 64 268" stroke="#1e1b4b" stroke-width="8" fill="none" stroke-linecap="round"/>
+              <path d="M 178 150 Q 192 185 180 225 Q 192 248 176 268" stroke="#1e1b4b" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+              <path d="M 44 270 L 58 184 Q 80 164 102 162 L 138 162 Q 160 164 182 184 L 196 270 Z" fill="${dressFill}" stroke="#fda4af" stroke-width="1.3"/>
+              <path d="M 94 162 Q 120 190 146 162" fill="#fff1f2" opacity="0.9"/>
+              <path d="M 98 160 Q 120 176 142 160" stroke="#fef3c7" stroke-width="2.6" stroke-dasharray="3,2.5" fill="none"/>
+
+              <rect x="108" y="131" width="24" height="34" rx="7" fill="url(#suFace_${uid})"/>
+              <path d="M 85 82 C 85 52, 155 52, 155 82 C 155 112, 140 137, 120 140 C 100 137, 85 112, 85 82 Z" fill="url(#suFace_${uid})"/>
+
+              <path d="M 81 86 C 83 44, 157 44, 159 86 C 148 63, 125 60, 106 76 C 95 85, 86 96, 81 86 Z" fill="url(#suHair_${uid})"/>
+              ${crownSVG}
+              <circle cx="144" cy="69" r="3.2" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.8"/>
+              <circle cx="150" cy="73" r="2.8" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.8"/>
+
+              <path d="${browL}" stroke="#2e1065" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+              <path d="${browR}" stroke="#2e1065" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+
+              <ellipse cx="101" cy="95" rx="8.5" ry="5.8" fill="#ffffff"/>
+              <ellipse cx="139" cy="95" rx="8.5" ry="5.8" fill="#ffffff"/>
+              <circle cx="101" cy="95" r="${4.6 * pupilScale}" fill="#3b0764"/>
+              <circle cx="139" cy="95" r="${4.6 * pupilScale}" fill="#3b0764"/>
+              <circle cx="103" cy="93" r="1.8" fill="#ffffff"/>
+              <circle cx="141" cy="93" r="1.8" fill="#ffffff"/>
+              <circle cx="99.5" cy="96.8" r="1" fill="#fbcfe8"/>
+              <circle cx="137.5" cy="96.8" r="1" fill="#fbcfe8"/>
+              <path d="M 91 93 Q 101 87 110 94" stroke="#090412" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <path d="M 149 93 Q 139 87 130 94" stroke="#090412" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+              <path d="M 120 97 L 118 110 L 122 111" stroke="#e2a38a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <circle cx="83" cy="112" r="3.6" fill="#fef3c7" stroke="#fbbf24" stroke-width="0.9"/>
+              <circle cx="157" cy="112" r="3.6" fill="#fef3c7" stroke="#fbbf24" stroke-width="0.9"/>
+
+              ${extraFX}
+              ${mouthSVG}
+            </g>
+          </svg>
+        `;
+      }
+    }
+
+    function applySceneBg(type) {
+      const bg = document.getElementById('scene-bg');
+      bg.classList.remove('grayscale-bg');
+      const map = {
+        villa: 'radial-gradient(circle at 30% 25%, #312e81 0%, #1e1b4b 45%, #09090f 100%)',
+        roses: 'radial-gradient(circle at 50% 20%, #78350f 0%, #3b0764 50%, #09090f 100%)',
+        banquet: 'radial-gradient(circle at 70% 20%, #701a75 0%, #3b0764 45%, #09090f 100%)',
+        rain: 'radial-gradient(circle at 35% 30%, #1e3a8a 0%, #0f172a 55%, #030712 100%)',
+        airport: 'radial-gradient(circle at 65% 25%, #334155 0%, #0f172a 55%, #020617 100%)',
+        sweet: 'radial-gradient(circle at 45% 25%, #831843 0%, #4c0519 48%, #0f0714 100%)',
+        queen: 'radial-gradient(circle at 50% 20%, #92400e 0%, #451a03 48%, #09070c 100%)'
+      };
+      bg.style.background = map[type] || map.villa;
+    }
+
+    /* ========================================================
+       5. 動態隨機數值與代數式排版引擎 + 落魄總裁 10 幕題庫生成
+       ======================================================== */
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickOne(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function fmtLead(coef, v = 'x') {
+      if (coef === 1) return `<span class="math-var">${v}</span>`;
+      if (coef === -1) return `−<span class="math-var">${v}</span>`;
+      if (coef < 0) return `−${Math.abs(coef)}<span class="math-var">${v}</span>`;
+      return `${coef}<span class="math-var">${v}</span>`;
+    }
+
+    function fmtTerm(coef, v = '') {
+      if (coef === 0) return '';
+      if (v === '') {
+        return coef > 0 ? ` + ${coef}` : ` − ${Math.abs(coef)}`;
+      }
+      if (coef === 1) return ` + <span class="math-var">${v}</span>`;
+      if (coef === -1) return ` − <span class="math-var">${v}</span>`;
+      return coef > 0
+        ? ` + ${coef}<span class="math-var">${v}</span>`
+        : ` − ${Math.abs(coef)}<span class="math-var">${v}</span>`;
+    }
+
+    function fmtLinear(a, b, v = 'x') {
+      if (a === 0) {
+        return b < 0 ? `−${Math.abs(b)}` : `${b}`;
+      }
+      return `${fmtLead(a, v)}${fmtTerm(b, '')}`;
+    }
+
+    function fracHTML(num, den) {
+      return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+    }
+
+    function generateSingleEpisode(epIndex) {
+      /* EP.01：文字語意列式（落魄總裁變賣最後資產還債） */
+      if (epIndex === 0) {
+        const M = pickOne([300, 420, 500, 650, 800]);
+        const k = pickOne([8, 12, 15, 18, 20]);
+        return {
+          epCode: 'EP.01',
+          epName: '破產清算，變賣最後資產',
+          moodLabel: '落魄窘迫 × 傲嬌冷豔',
+          bgType: 'villa',
+          fx: 'gold',
+          qAvatarChar: 'gu',
+          qAvatarName: '顧北車',
+          qAvatarMood: 'sad',
+          wrongAvatarMood: 'shocked',
+          rightAvatarMood: 'tsundere',
+          lines: [
+            {
+              charId: 'gu',
+              mood: 'sad',
+              speaker: '顧北車',
+              role: '一夕破產的落魄總裁',
+              badgeBg: '#3730a3',
+              text: '「顧氏破產清算了……我把最後一塊百達翡麗拿去典當，只為買回當年丟掉的婚戒。」',
+              thought: '💭 顧北車內心：曾經我拿黑卡羞辱她，如今連租屋押金都要精打細算。'
+            },
+            {
+              charId: 'su',
+              mood: 'tsundere',
+              speaker: '蘇晚晴',
+              role: '新銳設計總監前妻',
+              badgeBg: '#be123c',
+              text: '「顧大總裁也有今天？當年你隨手一揮就是千萬，現在這筆帳可要一分一毫算清楚！」',
+              thought: '💭 蘇晚晴內心：看著他穿著洗舊的西裝，心裡竟有點不是滋味，但我絕不承認！'
+            }
+          ],
+          skill: '文字語意列式',
+          stem: `顧氏集團破產後，落魄的顧北車變賣最後收藏湊到 <strong style="color:#fcd34d;">${M}</strong> 萬元，每天還要償還銀行違約金 <strong style="color:#38bdf8;">${k}</strong> 萬元，過了 <span class="math-var">x</span> 天後，他手邊還剩下多少萬元？`,
+          options: [
+            { html: `${M} − ${k}<span class="math-var">x</span>`, correct: true },
+            { html: `${k}<span class="math-var">x</span> − ${M}`, correct: false, wrongTip: `顧北車苦笑：「是被減數減去減數喔，我來一步步算給你看！」` },
+            { html: `${M} + ${k}<span class="math-var">x</span>`, correct: false, wrongTip: `顧北車嘆氣：「償還違約金錢會變少，不是越還越多啦！」` },
+            { html: `${M - k}<span class="math-var">x</span>`, correct: false, wrongTip: `顧北車搖頭：「常數項跟一次項不是同類項，不能直接相減喔！」` }
+          ],
+          tutorSteps: [
+            `先抓出「原本有多少錢」：典當湊到的金額是固定的 <strong style="color:#fcd34d;">${M}</strong> 萬元（常數項）。`,
+            `再算「總共還掉多少錢」：每天還 ${k} 萬元，過了 <span class="math-var">x</span> 天共還掉 <strong style="color:#38bdf8;">${k} × <span class="math-var">x</span> = ${k}<span class="math-var">x</span></strong> 萬元。`,
+            `用「原本 − 還掉」得到 <strong style="color:#34d399;">${M} − ${k}<span class="math-var">x</span></strong>（兩者不同類，維持分開即可）。`
+          ],
+          scaffolds: [
+            `先分辨「固定不變的典當金額」和「會隨天數 <span class="math-var">x</span> 變動的還款」兩部分。`,
+            `列式框架：<strong style="color:#fcd34d;">( □ ) − ( □ ) × <span class="math-var">x</span></strong>，把總額 ${M} 與每天還款 ${k} 填進空格。`,
+            `一天還 ${k} 萬元，<span class="math-var">x</span> 天共還 ${k}<span class="math-var">x</span> 萬元；常數項與含 <span class="math-var">x</span> 的項不同類，不能再合併相減。`
+          ],
+          solution: `<strong>逐步化簡：</strong>每天償還 ${k} 萬元，<span class="math-var">x</span> 天共還掉 ${k}<span class="math-var">x</span> 萬元，從 ${M} 萬元扣除後剩下 <strong style="color:#34d399;">${M} − ${k}<span class="math-var">x</span></strong> 萬元。`
+        };
+      }
+
+      /* EP.02：同類項合併（晚上八點包下整架 7-ELEVEN「i珍食」給女主） */
+      if (epIndex === 1) {
+        const a = randInt(3, 6);
+        const c = -randInt(4, 8);
+        const b = randInt(10, 22);
+        const d = randInt(3, 8);
+        const ans = fmtLinear(a + c, b - d);
+        return {
+          epCode: 'EP.02',
+          epName: '晚上八點，包下整架7-11「i珍食」',
+          moodLabel: '65折掃貨寵妻 × 嘴硬心軟',
+          bgType: 'rain',
+          fx: 'rain',
+          qAvatarChar: 'gu',
+          qAvatarName: '顧北車',
+          qAvatarMood: 'tsundere',
+          wrongAvatarMood: 'shocked',
+          rightAvatarMood: 'sad',
+          lines: [
+            {
+              charId: 'gu',
+              mood: 'tsundere',
+              speaker: '顧北車',
+              role: '包下整架i珍食的落魄總裁',
+              badgeBg: '#3730a3',
+              text: '「晚上八點一到，我把這條街三家 7-11 貼了『i珍食』65折貼紙的便當、御飯糰跟生乳捲全部包下來了！晚晴，加班別餓著！」',
+              thought: '💭 顧北車內心：以前動輒包下米其林三星餐廳，現在破產了，我也把整架 i珍食全包給她！'
+            },
+            {
+              charId: 'su',
+              mood: 'tsundere',
+              speaker: '蘇晚晴',
+              role: '冷豔傲嬌女王',
+              badgeBg: '#be123c',
+              text: '「顧北車，你堂堂前任總裁，居然晚上八點準時去搶 7-11 的 i珍食？！……不過這顆溏心蛋飯糰，我就勉強收下了。」',
+              thought: '💭 蘇晚晴內心：他自己只啃一個最便宜的即期吐司，卻把整袋 i珍食全塞進我懷裡……'
+            }
+          ],
+          skill: '同類項合併',
+          stem: `晚上八點顧北車把整家 7-11 的「i珍食」65折鮮食全包給蘇晚晴！第一批花 <strong style="color:#38bdf8;">(${a}<span class="math-var">x</span> + ${b})</strong> 元，第二批花 <strong style="color:#38bdf8;">(${c}<span class="math-var">x</span> − ${d})</strong> 元，請化簡總花費 <strong style="color:#fcd34d;">${a}<span class="math-var">x</span> ${c}<span class="math-var">x</span> + ${b} − ${d}</strong>：`,
+          options: [
+            { html: ans, correct: true },
+            { html: fmtLinear(a - c, b - d), correct: false, wrongTip: `顧北車捏著 i珍食貼紙提醒：「正負號連著數字走喔，跟著我分組算！」` },
+            { html: fmtLinear(a + c, b + d), correct: false, wrongTip: `顧北車微笑：「一次項對了一半！常數項的減號別漏看喔。」` },
+            { html: fmtLinear((a + c) + (b - d), 0), correct: false, wrongTip: `顧北車輕嘆：「御飯糰跟折價券不同類，含 x 的項跟常數項要分開！」` }
+          ],
+          tutorSteps: [
+            `先把同類項分兩堆：含 <span class="math-var">x</span> 的一次項有 <strong style="color:#38bdf8;">${a}<span class="math-var">x</span></strong> 與 <strong style="color:#38bdf8;">${c}<span class="math-var">x</span></strong>；純數字有 <strong style="color:#fcd34d;">+${b}</strong> 與 <strong style="color:#fcd34d;">−${d}</strong>。`,
+            `合併一次項係數：(${a} + (${c}))<span class="math-var">x</span> = <strong style="color:#38bdf8;">${a + c}<span class="math-var">x</span></strong>。`,
+            `合併常數項：+${b} − ${d} = <strong style="color:#fcd34d;">+${b - d}</strong>，合起來就是 <strong style="color:#34d399;">${ans}</strong>。`
+          ],
+          scaffolds: [
+            `先把「含 <span class="math-var">x</span> 的一次項」和「沒有 <span class="math-var">x</span> 的純數字」各自圈成一組。`,
+            `分組框架：<strong style="color:#fcd34d;">(${a} + (${c}))<span class="math-var">x</span> + (${b} − □)</strong>，數字前面的正負號要跟著一起搬。`,
+            `一次項係數算完是 ${a + c}，再算常數項 ${b} − ${d}，最後兩堆維持分開寫就好。`
+          ],
+          solution: `<strong>逐步化簡：</strong>一次項合併 ${a}<span class="math-var">x</span> ${c}<span class="math-var">x</span> = ${a + c}<span class="math-var">x</span>；常數項合併 ${b} − ${d} = +${b - d}，合併化簡為 <strong style="color:#34d399;">${ans}</strong> 元。`
+        };
+      }
+
+      /* EP.03：正數分配律（為了趕八點包下 i珍食外送超時，命運初分歧） */
+      if (epIndex === 2) {
+        const m = randInt(3, 5);
+        const a = randInt(3, 6);
+        const b = randInt(2, 5);
+        const c = randInt(4, 11);
+        const ans = fmtLinear(m * a, -m * b - c);
+        return {
+          epCode: 'EP.03',
+          epName: '暴雨外送，命運初分歧',
+          moodLabel: '濕透狼狽 × 傲嬌拒收',
+          bgType: 'roses',
+          fx: 'petal',
+          qAvatarChar: 'gu',
+          qAvatarName: '顧北車',
+          qAvatarMood: 'shocked',
+          wrongAvatarMood: 'crying',
+          rightAvatarMood: 'sad',
+          lines: [
+            {
+              charId: 'gu',
+              mood: 'shocked',
+              speaker: '顧北車',
+              role: '提著兩大袋i珍食的落魄總裁',
+              badgeBg: '#3730a3',
+              text: '「晚晴，我剛跑完外送順路去 7-11 把今晚最後一批 i珍食全包下來了，快趁熱微波吃！」',
+              thought: '💭 顧北車內心：安全帽摘下來頭髮全濕透了，只希望懷裡的 i珍食便當沒被雨水淋濕……'
+            },
+            {
+              charId: 'su',
+              mood: 'tsundere',
+              speaker: '蘇晚晴',
+              role: '傲嬌不領情女主',
+              badgeBg: '#be123c',
+              text: '「顧北車，你現在連自己都養不活了，還學人家天天包下整架 i珍食演深情戲碼？」',
+              thought: '💭 蘇晚晴內心：看他全身濕透卻把兩大袋 7-11 i珍食護在懷裡……我該怎麼回應他？'
+            }
+          ],
+          skill: '正數分配律',
+          stem: `顧北車暴雨跑外送接了 <strong style="color:#fcd34d;">${m}</strong> 單，每單賺 <strong style="color:#38bdf8;">(${a}<span class="math-var">x</span> − ${b})</strong> 元，但為趕八點包下 7-11「i珍食」超時扣了 <strong style="color:#38bdf8;">${c}</strong> 元，請化簡 <strong style="color:#fcd34d;">${m}(${a}<span class="math-var">x</span> − ${b}) − ${c}</strong>：`,
+          options: [
+            { html: ans, correct: true },
+            { html: fmtLinear(m * a, -b - c), correct: false, wrongTip: `顧北車抹掉雨水：「分配律每項都要乘到，後面的常數項也不能漏掉！」` },
+            { html: fmtLinear(m + a, -m * b - c), correct: false, wrongTip: `顧北車急忙提醒：「括號外面是乘法，不是跟 ${a} 相加喔！」` },
+            { html: fmtLinear(m * a, -m * b + c), correct: false, wrongTip: `顧北車嘆氣：「超時扣款是減法，兩個負數要越減越負！」` }
+          ],
+          tutorSteps: [
+            `用分配律把括號外的 <strong style="color:#fcd34d;">${m}</strong> 分別乘進每一項：${m} × ${a}<span class="math-var">x</span> = <strong style="color:#38bdf8;">${m * a}<span class="math-var">x</span></strong>，${m} × (−${b}) = <strong style="color:#38bdf8;">−${m * b}</strong>。`,
+            `接上後面被扣掉的超時款 −${c}，寫成完整算式：${m * a}<span class="math-var">x</span> − ${m * b} − ${c}。`,
+            `合併兩個負的常數項：−${m * b} − ${c} = −${m * b + c}，得到 <strong style="color:#34d399;">${ans}</strong>。`
+          ],
+          scaffolds: [
+            `先用分配律展開括號，最後才處理外面的超時扣款 −${c}。`,
+            `展開框架：<strong style="color:#fcd34d;">(${m} × ${a}<span class="math-var">x</span>) − (${m} × □) − ${c}</strong>，括號裡的常數項也要乘到 ${m}。`,
+            `展開後兩個常數分別是 −${m * b} 與 −${c}，同號負數合併時數字相加、負號保留。`
+          ],
+          solution: `<strong>逐步化簡：</strong>利用分配律展開 ${m}(${a}<span class="math-var">x</span> − ${b}) − ${c} = ${m * a}<span class="math-var">x</span> − ${m * b} − ${c} = <strong style="color:#34d399;">${ans}</strong> 元。`,
+          branchChoice: {
+            stepLabel: '命運分歧 1 / 3',
+            prompt: '看著全身濕透卻把兩大袋 7-11「i珍食」護在懷裡的落魄顧北車，蘇晚晴決定：',
+            options: [
+              {
+                title: 'A. 冷漠關上工作室大門，把整袋 i珍食留在門外暴雨中',
+                tag: '💔 悔恨值 +150 ｜ 傾向「決絕放手 / 女王獨立」',
+                regretDelta: 150,
+                heartDelta: 0,
+                pathVote: 'cold',
+                reactionChar: 'gu',
+                reactionMood: 'crying',
+                reactionSpeaker: '顧北車',
+                reactionRole: '被拒於門外的落魄總裁',
+                reactionBadgeBg: '#3730a3',
+                reactionText: '「沒關係……我把 i珍食放門口保溫袋裡，明天晚上八點我再來。」',
+                reactionThought: '💭 顧北車內心：冰冷的門板隔絕了視線，這就是我當年冷落她的報應。'
+              },
+              {
+                title: 'B. 傲嬌接過整袋 i珍食拿去微波，丟給他一條乾毛巾與還債表',
+                tag: '💗 心動值 +150 ｜ 傾向「破鏡重圓 / 留校察看」',
+                regretDelta: 60,
+                heartDelta: 150,
+                pathVote: 'warm',
+                reactionChar: 'su',
+                reactionMood: 'tsundere',
+                reactionSpeaker: '蘇晚晴',
+                reactionRole: '傲嬌嘴硬心軟女主',
+                reactionBadgeBg: '#be123c',
+                reactionText: '「剛好我工作室加班的員工還沒吃晚餐，這些 65 折鮮食就勉強收下了！」',
+                reactionThought: '💭 蘇晚晴內心：看他凍得發抖還記得我愛吃的那款甜點，勉強給他一個還債機會吧。'
+              }
+            ]
+          }
+        };
+      }
+
+      /* EP.04：負號去括號變號（酒會重逢，傲嬌前妻清算） */
+      if (epIndex === 3) {
+        const A = randInt(7, 11);
+        const B = randInt(2, 5);
+        const C = randInt(4, 12);
+        const ans = fmtLinear(A - B, C);
+        return {
+          epCode: 'EP.04',
+          epName: '酒會重逢，清算設計費',
+          moodLabel: '女王居高臨下 × 落魄隱忍',
+          bgType: 'banquet',
+          fx: 'none',
+          qAvatarChar: 'su',
+          qAvatarName: '蘇晚晴',
+          qAvatarMood: 'queen',
+          wrongAvatarMood: 'cold',
+          rightAvatarMood: 'tsundere',
+          lines: [
+            {
+              charId: 'su',
+              mood: 'queen',
+              speaker: '蘇晚晴',
+              role: '時尚圈新銳設計總監',
+              badgeBg: '#be123c',
+              text: '「顧先生，真巧啊，在我的慶功宴上送外燴？當年你欠我的設計費該結算了吧！」',
+              thought: '💭 蘇晚晴內心：昔日高高在上的總裁如今端著餐盤，真是風水輪流轉。'
+            },
+            {
+              charId: 'gu',
+              mood: 'sad',
+              speaker: '顧北車',
+              role: '端餐盤的落魄前夫',
+              badgeBg: '#3730a3',
+              text: '「晚晴，這是我這半年省吃儉用存下的積蓄，我會一分不少地還清。」',
+              thought: '💭 顧北車內心：在眾人嘲笑的目光下，我唯一在乎的只有她眼裡的失望。'
+            }
+          ],
+          skill: '負號去括號變號',
+          stem: `蘇晚晴要求顧北車償還設計費 <strong style="color:#38bdf8;">${A}<span class="math-var">x</span></strong> 萬元，他掏出打工積蓄抵扣 <strong style="color:#38bdf8;">(${B}<span class="math-var">x</span> − ${C})</strong> 萬元，請化簡 <strong style="color:#fcd34d;">${A}<span class="math-var">x</span> − (${B}<span class="math-var">x</span> − ${C})</strong>：`,
+          options: [
+            { html: ans, correct: true },
+            { html: fmtLinear(A - B, -C), correct: false, wrongTip: `顧北車小聲提醒：「括號前面有負號，裡面的減號也要變加號喔！」` },
+            { html: fmtLinear(A + B, C), correct: false, wrongTip: `顧北車苦笑：「去括號後 ${B}x 前面是減號，不能相加喔！」` },
+            { html: fmtLinear(A + B, -C), correct: false, wrongTip: `顧北車溫聲說：「別慌，我幫你把每一項的正負號排好！」` }
+          ],
+          tutorSteps: [
+            `看到括號前面是減號「−」，牢記口訣：<strong style="color:#fcd34d;">去括號時，括號內每一項都要變號</strong>。`,
+            `把 −(${B}<span class="math-var">x</span> − ${C}) 變號展開成 <strong style="color:#38bdf8;">−${B}<span class="math-var">x</span> + ${C}</strong>，整式變成 ${A}<span class="math-var">x</span> − ${B}<span class="math-var">x</span> + ${C}。`,
+            `合併一次項 ${A}<span class="math-var">x</span> − ${B}<span class="math-var">x</span> = ${A - B}<span class="math-var">x</span>，得到 <strong style="color:#34d399;">${ans}</strong>。`
+          ],
+          scaffolds: [
+            `盯緊括號正前方的減號「−」，它會讓括號裡的每一項都變號！`,
+            `變號框架：<strong style="color:#fcd34d;">${A}<span class="math-var">x</span> − ${B}<span class="math-var">x</span> ( □ ) ${C}</strong>，想一想原本的 −${C} 變號後是加還是減？`,
+            `去括號後得到 ${A}<span class="math-var">x</span> − ${B}<span class="math-var">x</span> + ${C}，接著把兩個含 <span class="math-var">x</span> 的同類項係數相減即可。`
+          ],
+          solution: `<strong>逐步化簡：</strong>${A}<span class="math-var">x</span> − (${B}<span class="math-var">x</span> − ${C}) = ${A}<span class="math-var">x</span> − ${B}<span class="math-var">x</span> + ${C} = <strong style="color:#34d399;">${ans}</strong> 萬元。`
+        };
+      }
+
+      /* EP.05：兩組括號線性組合（破舊頂樓加蓋算開銷） */
+      if (epIndex === 4) {
+        const p = randInt(2, 3);
+        const q = randInt(2, 5);
+        const r = randInt(2, 4);
+        const s = randInt(2, 3);
+        const t = randInt(2, 5);
+        const ans = fmtLinear(p - r * s, p * q + r * t);
+        return {
+          epCode: 'EP.05',
+          epName: '頂樓加蓋，算清生活費',
+          moodLabel: '漏水鐵皮屋 × 咬牙堅持',
+          bgType: 'rain',
+          fx: 'rain',
+          qAvatarChar: 'gu',
+          qAvatarName: '顧北車',
+          qAvatarMood: 'crying',
+          wrongAvatarMood: 'crying',
+          rightAvatarMood: 'sad',
+          lines: [
+            {
+              charId: 'gu',
+              mood: 'crying',
+              speaker: '顧北車',
+              role: '住頂樓加蓋的落魄總裁',
+              badgeBg: '#3730a3',
+              text: '「天花板又漏水了……沒關係，只要這個月再多接兩份翻譯兼職，就能湊夠賠償金了。」',
+              thought: '💭 顧北車內心：以前住千坪豪宅都不覺得幸福，現在在漏水小屋裡滿腦子都是她。'
+            },
+            {
+              charId: 'su',
+              mood: 'cold',
+              speaker: '蘇晚晴',
+              role: '冷眼旁觀前妻',
+              badgeBg: '#be123c',
+              text: '「顧北車，成年人要為自己的傲慢買單，你的苦肉計對我沒用。」',
+              thought: '💭 蘇晚晴內心：他胃病又犯了吧？桌角怎麼放著最便宜的胃藥……'
+            }
+          ],
+          skill: '兩組括號線性組合',
+          stem: `頂樓加蓋的顧北車本月兼職賺 <strong style="color:#38bdf8;">${p}(<span class="math-var">x</span> + ${q})</strong> 千元，扣房租修繕 <strong style="color:#38bdf8;">${r}(${s}<span class="math-var">x</span> − ${t})</strong> 千元，請化簡 <strong style="color:#fcd34d;">${p}(<span class="math-var">x</span> + ${q}) − ${r}(${s}<span class="math-var">x</span> − ${t})</strong>：`,
+          options: [
+            { html: ans, correct: true },
+            { html: fmtLinear(p - r * s, p * q - r * t), correct: false, wrongTip: `顧北車揉著額角：「第二組括號 −${r} 乘以 −${t} 要負負得正喔！」` },
+            { html: fmtLinear(p + r * s, p * q + r * t), correct: false, wrongTip: `顧北車輕聲說：「一次項相減的時候，正負號要小心看！」` },
+            { html: fmtLinear(p - r * s, q + t), correct: false, wrongTip: `顧北車提醒：「括號外面的係數不能只乘第一項，常數也要乘喔！」` }
+          ],
+          tutorSteps: [
+            `先展開第一組括號：${p}(<span class="math-var">x</span> + ${q}) = <strong style="color:#38bdf8;">${p}<span class="math-var">x</span> + ${p * q}</strong>。`,
+            `再連同負號展開第二組括號：−${r}(${s}<span class="math-var">x</span> − ${t}) = <strong style="color:#38bdf8;">−${r * s}<span class="math-var">x</span> + ${r * t}</strong>（負負得正！）。`,
+            `分別合併一次項與常數項：(${p} − ${r * s})<span class="math-var">x</span> + (${p * q} + ${r * t}) = <strong style="color:#34d399;">${ans}</strong>。`
+          ],
+          scaffolds: [
+            `把算式拆成前後兩組括號分別展開，第二組要連同「−${r}」一起乘進去。`,
+            `展開框架：<strong style="color:#fcd34d;">(${p}<span class="math-var">x</span> + □) + (−${r} × ${s}<span class="math-var">x</span>) + (−${r} × (−${t}))</strong>。`,
+            `小心最後一項：(−${r}) × (−${t}) 負負得正會變成 +${r * t}，再與 +${p * q} 合併。`
+          ],
+          solution: `<strong>逐步化簡：</strong>${p}(<span class="math-var">x</span> + ${q}) − ${r}(${s}<span class="math-var">x</span> − ${t}) = ${p}<span class="math-var">x</span> + ${p * q} − ${r * s}<span class="math-var">x</span> + ${r * t} = <strong style="color:#34d399;">${ans}</strong> 千元。`
+        };
+      }
+
+      /* EP.06：雙層括號去括號（發黃當票，命運再分歧） */
+      if (epIndex === 5) {
+        const A = randInt(5, 8);
+        const B = randInt(2, 4);
+        const C = randInt(5, 8);
+        const D = randInt(3, 9);
+        const ans = fmtLinear(A - B + C, -D);
+        return {
+          epCode: 'EP.06',
+          epName: '發黃當票，命運再分歧',
+          moodLabel: '真相揭曉 × 淚崩動容',
+          bgType: 'villa',
+          fx: 'petal',
+          qAvatarChar: 'su',
+          qAvatarName: '蘇晚晴',
+          qAvatarMood: 'shocked',
+          wrongAvatarMood: 'sad',
+          rightAvatarMood: 'crying',
+          lines: [
+            {
+              charId: 'su',
+              mood: 'shocked',
+              speaker: '蘇晚晴',
+              role: '發現當票真相的女主',
+              badgeBg: '#be123c',
+              text: '「這張當票……你破產那天變賣了所有名車，卻把全部錢拿去幫我贖回我媽媽的翡翠手鐲？！」',
+              thought: '💭 蘇晚晴內心：他自己吃著冷饅頭，卻把贖回的手鐲悄悄寄回我家信箱……'
+            },
+            {
+              charId: 'gu',
+              mood: 'crying',
+              speaker: '顧北車',
+              role: '紅著眼眶的落魄總裁',
+              badgeBg: '#3730a3',
+              text: '「那是阿姨留給妳唯一的念想，就算我顧北車淪落街頭，也絕不能讓它流落拍賣場！」',
+              thought: '💭 顧北車內心：能替她守住這份回憶，破產這件事似乎也沒那麼難熬了。'
+            }
+          ],
+          skill: '雙層括號去括號',
+          stem: `顧北車遺落的發黃當票上記錄著贖回遺物的餘額算式，請由內向外化簡：<strong style="color:#fcd34d;">${A}<span class="math-var">x</span> − [${B}<span class="math-var">x</span> − (${C}<span class="math-var">x</span> − ${D})]</strong>`,
+          options: [
+            { html: ans, correct: true },
+            { html: fmtLinear(A - B + C, D), correct: false, wrongTip: `顧北車擦乾眼淚：「雙層括號會變號兩次，常數項最後會變回負的！」` },
+            { html: fmtLinear(A - B - C, -D), correct: false, wrongTip: `顧北車溫柔提醒：「由內向外拆開中括號時，裡面每一項都要再變一次號！」` },
+            { html: fmtLinear(A + B - C, -D), correct: false, wrongTip: `顧北車拿筆在當票背面示範：「跟著我一層一層拆就不亂！」` }
+          ],
+          tutorSteps: [
+            `先拆最裡面的小括號：−(${C}<span class="math-var">x</span> − ${D}) = −${C}<span class="math-var">x</span> + ${D}，中括號裡整理成 <strong style="color:#38bdf8;">[${fmtLinear(B - C, D)}]</strong>。`,
+            `再拆外層中括號（前面仍有負號，全部再變號一次）：−[${fmtLinear(B - C, D)}] = <strong style="color:#fcd34d;">${fmtLinear(C - B, -D)}</strong>。`,
+            `加上最前面的 ${A}<span class="math-var">x</span> 合併同類項，得到 <strong style="color:#34d399;">${ans}</strong>。`
+          ],
+          scaffolds: [
+            `雙層括號別急著一次拆，從「最裡面的小括號」由內向外拆最不容易錯。`,
+            `第一層變號：<strong style="color:#fcd34d;">${A}<span class="math-var">x</span> − [ ${B}<span class="math-var">x</span> − ${C}<span class="math-var">x</span> ( □ ) ${D} ]</strong>，先填好 −(${C}<span class="math-var">x</span> − ${D}) 的符號。`,
+            `中括號內先併成 ${fmtLinear(B - C, D)}，再因外層負號全部變號一次，最後加回 ${A}<span class="math-var">x</span>。`
+          ],
+          solution: `<strong>逐步化簡：</strong>由內向外去括號：${A}<span class="math-var">x</span> − [${B}<span class="math-var">x</span> − ${C}<span class="math-var">x</span> + ${D}] = ${A}<span class="math-var">x</span> − [${B - C}<span class="math-var">x</span> + ${D}] = <strong style="color:#34d399;">${ans}</strong>。`,
+          branchChoice: {
+            stepLabel: '命運分歧 2 / 3',
+            prompt: '握著失而復得的母親遺物與發黃當票，蘇晚晴決定：',
+            options: [
+              {
+                title: 'A. 透過助理轉交贖金支票，堅持過去的傷害無法抵銷',
+                tag: '💔 悔恨值 +150 ｜ 傾向「雨夜決絕 / 獨立女王」',
+                regretDelta: 150,
+                heartDelta: 0,
+                pathVote: 'cold',
+                reactionChar: 'su',
+                reactionMood: 'cold',
+                reactionSpeaker: '蘇晚晴',
+                reactionRole: '理智清醒前妻',
+                reactionBadgeBg: '#be123c',
+                reactionText: '「手鐲的錢我一分不少轉給你，一碼歸一碼，我們之間早已結束了。」',
+                reactionThought: '💭 蘇晚晴內心：感動不能當飯吃，我不能再重蹈覆轍。'
+              },
+              {
+                title: 'B. 親自撐傘找到在路邊躲雨的他，紅著眼眶遞上熱咖啡',
+                tag: '💗 心動值 +160 ｜ 傾向「破鏡重圓 / 真香定律」',
+                regretDelta: 70,
+                heartDelta: 160,
+                pathVote: 'warm',
+                reactionChar: 'gu',
+                reactionMood: 'happy',
+                reactionSpeaker: '顧北車',
+                reactionRole: '受寵若驚的落魄總裁',
+                reactionBadgeBg: '#3730a3',
+                reactionText: '「晚晴……妳竟然親自來找我？這杯咖啡是我這輩子喝過最暖的！」',
+                reactionThought: '💭 顧北車內心：哪怕一無所有，只要有她在身邊，我就擁有全世界。'
+              }
+            ]
+          }
+        };
+      }
+
+      /* EP.07：異分母分數係數通分（省下車資徒步買花） */
+      if (epIndex === 6) {
+        const fracPairs = [
+          { n1: 2, d1: 3, n2: 1, d2: 2, lcm: 6, diff: 1, sum: 7, naiveN: 1, naiveD: 1 },
+          { n1: 3, d1: 4, n2: 1, d2: 3, lcm: 12, diff: 5, sum: 13, naiveN: 2, naiveD: 1 },
+          { n1: 4, d1: 5, n2: 1, d2: 2, lcm: 10, diff: 3, sum: 13, naiveN: 3, naiveD: 3 },
+          { n1: 5, d1: 6, n2: 1, d2: 4, lcm: 12, diff: 7, sum: 13, naiveN: 4, naiveD: 2 }
+        ];
+        const fp = pickOne(fracPairs);
+        const k = randInt(2, 6);
+        const e1 = fp.n1 * (fp.lcm / fp.d1);
+        const e2 = fp.n2 * (fp.lcm / fp.d2);
+        const ans = `${fracHTML(fp.diff, fp.lcm)}<span class="math-var">x</span> + ${k}`;
+        return {
+          epCode: 'EP.07',
+          epName: '徒步十里，省車資買花',
+          moodLabel: '揮汗奔波 × 事業騰飛',
+          bgType: 'banquet',
+          fx: 'gold',
+          qAvatarChar: 'su',
+          qAvatarName: '蘇晚晴',
+          qAvatarMood: 'queen',
+          wrongAvatarMood: 'cold',
+          rightAvatarMood: 'tsundere',
+          lines: [
+            {
+              charId: 'su',
+              mood: 'queen',
+              speaker: '蘇晚晴',
+              role: '身價暴漲的設計總監',
+              badgeBg: '#be123c',
+              text: '「我的個人品牌今天正式上市了！顧總，連計程車都捨不得搭的人，怎麼追得上我的腳步？」',
+              thought: '💭 蘇晚晴內心：當我不再圍著他轉，全世界的聚光燈都為我亮起！'
+            },
+            {
+              charId: 'gu',
+              mood: 'sad',
+              speaker: '顧北車',
+              role: '徒步送花的落魄總裁',
+              badgeBg: '#3730a3',
+              text: '「省下來的車錢剛好能買一束新鮮白玫瑰……祝賀妳，晚晴，妳本來就該這麼耀眼。」',
+              thought: '💭 顧北車內心：走破皮的雙腳算什麼，能看到她站在領獎台上就夠了。'
+            }
+          ],
+          skill: '異分母分數係數通分',
+          stem: `顧北車上午徒步走 ${fracHTML(fp.n1, fp.d1)}<span class="math-var">x</span> 公里，折返買白玫瑰退回 ${fracHTML(fp.n2, fp.d2)}<span class="math-var">x</span> 公里，下午又走 <strong style="color:#38bdf8;">${k}</strong> 公里，請化簡 ${fracHTML(fp.n1, fp.d1)}<span class="math-var">x</span> − ${fracHTML(fp.n2, fp.d2)}<span class="math-var">x</span> + ${k}：`,
+          options: [
+            { html: ans, correct: true },
+            { html: `${fracHTML(fp.naiveN, fp.naiveD)}<span class="math-var">x</span> + ${k}`, correct: false, wrongTip: `顧北車喘著氣說：「分數不能分子減分子、分母減分母，要先通分！」` },
+            { html: `${fracHTML(fp.sum, fp.lcm)}<span class="math-var">x</span> + ${k}`, correct: false, wrongTip: `顧北車提醒：「折返買花是往回走，中間要用減號不是加號！」` },
+            { html: `${fracHTML(fp.diff + k * fp.lcm, fp.lcm)}<span class="math-var">x</span>`, correct: false, wrongTip: `顧北車搖頭：「常數項 ${k} 沒有 x，不能跟一次項併在一起喔！」` }
+          ],
+          tutorSteps: [
+            `先找分母 ${fp.d1} 與 ${fp.d2} 的最小公倍數：<strong style="color:#fcd34d;">lcm(${fp.d1}, ${fp.d2}) = ${fp.lcm}</strong>。`,
+            `擴分通分後相減：${fracHTML(e1, fp.lcm)}<span class="math-var">x</span> − ${fracHTML(e2, fp.lcm)}<span class="math-var">x</span> = <strong style="color:#38bdf8;">${fracHTML(fp.diff, fp.lcm)}<span class="math-var">x</span></strong>。`,
+            `把獨立的常數項 + ${k} 照抄在後面，得到 <strong style="color:#34d399;">${ans}</strong>。`
+          ],
+          scaffolds: [
+            `兩個分數係數分母不同，先找 ${fp.d1} 和 ${fp.d2} 的最小公倍數來通分。`,
+            `通分框架：${fracHTML('□', fp.lcm)}<span class="math-var">x</span> − ${fracHTML('□', fp.lcm)}<span class="math-var">x</span> + ${k}，分子要跟著分母放大相同倍數。`,
+            `通分後分子變成 ${e1} − ${e2}、分母維持 ${fp.lcm}；後面的 + ${k} 是常數項，別併進 <span class="math-var">x</span> 裡。`
+          ],
+          solution: `<strong>逐步化簡：</strong>一次項通分母 ${fp.lcm} 相減得 ${fracHTML(fp.diff, fp.lcm)}<span class="math-var">x</span>，加上常數項 ${k} 得 <strong style="color:#34d399;">${ans}</strong> 公里。`
+        };
+      }
+
+      /* EP.08：分數相減分子括號變號（地攤銀戒，遲來的悔悟） */
+      if (epIndex === 7) {
+        const a = pickOne([4, 5, 7]);
+        const b = randInt(1, 5);
+        const c = randInt(2, 6);
+        const ansNum = fmtLinear(2 * a - 3, 2 * b + 3 * c);
+        const ans = fracHTML(ansNum, 6);
+        return {
+          epCode: 'EP.08',
+          epName: '手工銀戒，滿手傷痕',
+          moodLabel: '卑微懇求 × 滿眼淚光',
+          bgType: 'rain',
+          fx: 'rain',
+          qAvatarChar: 'gu',
+          qAvatarName: '顧北車',
+          qAvatarMood: 'sad',
+          wrongAvatarMood: 'crying',
+          rightAvatarMood: 'sad',
+          lines: [
+            {
+              charId: 'gu',
+              mood: 'sad',
+              speaker: '顧北車',
+              role: '雙手貼滿OK繃的落魄總裁',
+              badgeBg: '#3730a3',
+              text: '「我現在買不起十克拉粉鑽了，這枚素銀戒指是我去金工坊打工自己敲出來的……」',
+              thought: '💭 顧北車內心：以前用錢敷衍她，現在一無所有才學會用心。'
+            },
+            {
+              charId: 'su',
+              mood: 'cold',
+              speaker: '蘇晚晴',
+              role: '冷靜審視前妻',
+              badgeBg: '#be123c',
+              text: '「顧北車，人心一旦涼透了，再便宜或再昂貴的戒指都套不住我，除非你算對這題。」',
+              thought: '💭 蘇晚晴內心：戒指內圈竟然刻著我生日的縮寫……'
+            }
+          ],
+          skill: '分數相減分子括號變號',
+          stem: `顧北車在設計圖背面寫下道歉信，上面有一道考驗誠意的化簡題：${fracHTML(`${a}<span class="math-var">x</span> + ${b}`, 3)} − ${fracHTML(`<span class="math-var">x</span> − ${c}`, 2)}，請正確化簡此式：`,
+          options: [
+            { html: ans, correct: true },
+            { html: fracHTML(fmtLinear(2 * a - 3, 2 * b - 3 * c), 6), correct: false, wrongTip: `顧北車舉起貼著OK繃的手：「第二個分數的分子要先加括號再變號！」` },
+            { html: ansNum, correct: false, wrongTip: `顧北車著急喊：「沒有等號不是解方程式，分母 6 千萬別丟掉！」` },
+            { html: fracHTML(fmtLinear(2 * a + 3, 2 * b + 3 * c), 6), correct: false, wrongTip: `顧北車低聲提醒：「中間是減號，分子的 3x 是減去的喔！」` }
+          ],
+          tutorSteps: [
+            `找分母 3 與 2 的最小公倍數 6，分子務必先加括號：${fracHTML(`2(${a}<span class="math-var">x</span> + ${b}) − 3(<span class="math-var">x</span> − ${c})`, 6)}。`,
+            `展開分子並注意變號：<strong style="color:#38bdf8;">${2 * a}<span class="math-var">x</span> + ${2 * b} − 3<span class="math-var">x</span> + ${3 * c}</strong>（−3 × (−${c}) = +${3 * c}）。`,
+            `合併分子同類項並<strong style="color:#fcd34d;">保留分母 6</strong>，得到 <strong style="color:#34d399;">${ans}</strong>。`
+          ],
+          scaffolds: [
+            `分母 3 和 2 的最小公倍數是 6，通分時一定要幫兩個分子都加上括號！`,
+            `通分框架：${fracHTML(`2(${a}<span class="math-var">x</span> + ${b}) − 3(<span class="math-var">x</span> − ${c})`, '□')}，注意減號後整組括號都要變號。`,
+            `展開分子時 −3 × (−${c}) = +${3 * c}；因為沒有等號，化簡完成後分母 6 必須保留。`
+          ],
+          solution: `<strong>逐步化簡：</strong>通分母為 6：${fracHTML(`2(${a}<span class="math-var">x</span> + ${b}) − 3(<span class="math-var">x</span> − ${c})`, 6)} = ${fracHTML(`${2 * a}<span class="math-var">x</span> + ${2 * b} − 3<span class="math-var">x</span> + ${3 * c}`, 6)} = <strong style="color:#34d399;">${ans}</strong>。`
+        };
+      }
+
+      /* EP.09：化簡不可去分母（雨夜機場，最終命運抉擇） */
+      if (epIndex === 8) {
+        const a = pickOne([3, 5]);
+        const b = pickOne([1, 3]);
+        const c = pickOne([2, 4]);
+        const ansNum = fmtLinear(3 * a + 2, 3 * b + 2 * c);
+        const ans = fracHTML(ansNum, 12);
+        return {
+          epCode: 'EP.09',
+          epName: '機場狂奔，最終命運抉擇',
+          moodLabel: '痛哭流涕 × 關鍵轉折',
+          bgType: 'airport',
+          fx: 'rain',
+          qAvatarChar: 'gu',
+          qAvatarName: '顧北車',
+          qAvatarMood: 'crying',
+          wrongAvatarMood: 'crying',
+          rightAvatarMood: 'despair',
+          lines: [
+            {
+              charId: 'gu',
+              mood: 'crying',
+              speaker: '顧北車',
+              role: '一路狂奔趕到機場的落魄總裁',
+              badgeBg: '#3730a3',
+              text: '「連公車最後一班都錯過了，我跑了八公里才趕到……晚晴，別走好不好！」',
+              thought: '💭 顧北車內心：昔日私人飛機接送的總裁，如今卻連一張機票都買不起去追她。'
+            },
+            {
+              charId: 'su',
+              mood: 'tsundere',
+              speaker: '蘇晚晴',
+              role: '站在登機口十字路口的女王',
+              badgeBg: '#be123c',
+              text: '「顧北車，米蘭時裝週的頭等艙在等我，這一次，由我自己決定我們最終的結局！」',
+              thought: '💭 蘇晚晴內心：他氣喘吁吁卻死死攥著那枚手工銀戒……我該如何抉擇？'
+            }
+          ],
+          skill: '化簡不可去分母',
+          stem: `看著落魄的顧北車氣喘吁吁站在雨夜機場外，請化簡他手中車票背面的算式：${fracHTML(`${a}<span class="math-var">x</span> + ${b}`, 4)} + ${fracHTML(`<span class="math-var">x</span> + ${c}`, 6)}`,
+          options: [
+            { html: ans, correct: true },
+            { html: ansNum, correct: false, wrongTip: `顧北車淚流滿面：「式子化簡沒有等號，千萬不能把分母 12 消掉！」` },
+            { html: fracHTML(fmtLinear(a + 1, b + c), 10), correct: false, wrongTip: `顧北車喘氣說：「分母不能直接相加成 10，要找 4 跟 6 的公倍數！」` },
+            { html: fracHTML(fmtLinear(3 * a + 2, b + c), 12), correct: false, wrongTip: `顧北車提醒：「擴分時分子裡的常數項也要記得一起乘倍數！」` }
+          ],
+          tutorSteps: [
+            `找分母 4 與 6 的最小公倍數 <strong style="color:#fcd34d;">12</strong>，左邊分子乘 3、右邊分子乘 2：${fracHTML(`3(${a}<span class="math-var">x</span> + ${b}) + 2(<span class="math-var">x</span> + ${c})`, 12)}。`,
+            `展開分子每一項：<strong style="color:#38bdf8;">${3 * a}<span class="math-var">x</span> + ${3 * b} + 2<span class="math-var">x</span> + ${2 * c}</strong>。`,
+            `合併分子得 ${ansNum}，並<strong style="color:#fcd34d;">保留分母 12</strong>，得到 <strong style="color:#34d399;">${ans}</strong>。`
+          ],
+          scaffolds: [
+            `先找 4 與 6 的最小公倍數 12（不要直接把分母相加成 10）。`,
+            `擴分框架：${fracHTML(`□(${a}<span class="math-var">x</span> + ${b}) + □(<span class="math-var">x</span> + ${c})`, 12)}，想想兩邊各要乘幾倍？`,
+            `左分子乘 3、右分子乘 2（常數項也要乘到），合併分子後記得保留分母 12。`
+          ],
+          solution: `<strong>逐步化簡：</strong>通分母為 12：${fracHTML(`3(${a}<span class="math-var">x</span> + ${b}) + 2(<span class="math-var">x</span> + ${c})`, 12)} = ${fracHTML(`${3 * a}<span class="math-var">x</span> + ${3 * b} + 2<span class="math-var">x</span> + ${2 * c}`, 12)} = <strong style="color:#34d399;">${ans}</strong>（保留分母 12）。`,
+          branchChoice: {
+            stepLabel: '命運分歧 3 / 3（終局關鍵）',
+            prompt: '機場廣播響起最後登機通知，蘇晚晴做出最終決定：',
+            options: [
+              {
+                title: 'A. 轉身走進頭等艙登機門，明天正式收購破產的顧氏舊大樓（女王/決絕路線）',
+                tag: '👑 悔恨值 +180 ｜ 觸發「Queen End 豪門女王」或「Bad End 雨夜決絕」',
+                regretDelta: 180,
+                heartDelta: 0,
+                pathVote: 'queen',
+                reactionChar: 'su',
+                reactionMood: 'queen',
+                reactionSpeaker: '蘇晚晴',
+                reactionRole: '霸氣商界女王蘇總監',
+                reactionBadgeBg: '#be123c',
+                reactionText: '「顧北車，過去的深情我不要了——明天起，顧氏舊址將掛上我的名字！」',
+                reactionThought: '💭 蘇晚晴內心：靠誰都不如靠自己，我要站在最高處俯瞰這座城市！'
+              },
+              {
+                title: 'B. 停下腳步收下手工銀戒，約定「等他東山再起再談復合」（甜寵/拉扯路線）',
+                tag: '💗 心動值 +180 ｜ 觸發「Sweet End 破鏡重圓」或「Normal End 號碼牌」',
+                regretDelta: 80,
+                heartDelta: 180,
+                pathVote: 'sweet',
+                reactionChar: 'gu',
+                reactionMood: 'happy',
+                reactionSpeaker: '顧北車',
+                reactionRole: '重燃鬥志的總裁',
+                reactionBadgeBg: '#3730a3',
+                reactionText: '「等我！晚晴，我一定會靠自己的雙手東山再起，風風光光把妳娶回來！」',
+                reactionThought: '💭 顧北車內心：這枚銀戒是我重生的起點，我絕不再讓她受半點委屈！'
+              }
+            ]
+          }
+        };
+      }
+
+      /* EP.10：長方形周長列式與化簡（木質素戒盒，終局算總帳） */
+      const a = randInt(3, 5);
+      const b = randInt(3, 6);
+      const c = randInt(2, 3);
+      const d = randInt(1, 2);
+      const ans = fmtLinear(2 * (a + c), 2 * (b - d));
+      return {
+        epCode: 'EP.10',
+        epName: '木質戒盒，終局算總帳',
+        moodLabel: '命運終章 × 最後一題',
+        bgType: 'airport',
+        fx: 'gold',
+        qAvatarChar: 'gu',
+        qAvatarName: '顧北車',
+        qAvatarMood: 'despair',
+        wrongAvatarMood: 'crying',
+        rightAvatarMood: 'happy',
+        lines: [
+          {
+            charId: 'gu',
+            mood: 'despair',
+            speaker: '顧北車',
+            role: '雙手捧木製戒盒的落魄總裁',
+            badgeBg: '#3730a3',
+            text: '「這個長方形木戒盒是我親手打磨的，雖然不值錢，卻裝著我全部的悔恨與真心……」',
+            thought: '💭 顧北車內心：所有的愛恨糾葛，都將在這最後一題揭曉結局。'
+          },
+          {
+            charId: 'su',
+            mood: 'tsundere',
+            speaker: '蘇晚晴',
+            role: '掌握結局命運女王',
+            badgeBg: '#be123c',
+            text: '「算清楚這個長方形木戒盒的周長，就讓我們迎向真正屬於我們的結局吧！」',
+            thought: '💭 蘇晚晴內心：不管結局如何，這場火葬場我總算活出了最耀眼的自己。'
+          }
+        ],
+        skill: '長方形周長列式與化簡',
+        stem: `顧北車親手雕刻的長方形木戒盒，盒蓋長為 <strong style="color:#38bdf8;">(${a}<span class="math-var">x</span> + ${b})</strong> 公分、寬為 <strong style="color:#38bdf8;">(${c}<span class="math-var">x</span> − ${d})</strong> 公分，請問盒蓋周長是多少公分？`,
+        options: [
+          { html: ans, correct: true },
+          { html: fmtLinear(a + c, b - d), correct: false, wrongTip: `顧北車緊張冒汗：「長加寬只算到一半邊長，長方形有兩組長跟寬喔！」` },
+          { html: fmtLinear(2 * (a + c), b - d), correct: false, wrongTip: `顧北車提醒：「周長乘以 2 時，常數項也要一起乘以 2！」` },
+          { html: fmtLinear(2 * (a + c), 2 * (b + d)), correct: false, wrongTip: `顧北車指著盒蓋：「寬的常數項是減 ${d}，合併時注意正負號！」` }
+        ],
+        tutorSteps: [
+          `先把「長 + 寬」合併：(${a}<span class="math-var">x</span> + ${b}) + (${c}<span class="math-var">x</span> − ${d}) = <strong style="color:#38bdf8;">${fmtLinear(a + c, b - d)}</strong>。`,
+          `代入長方形周長公式：<strong style="color:#fcd34d;">周長 = 2 × (長 + 寬) = 2(${fmtLinear(a + c, b - d)})</strong>。`,
+          `用分配律把 2 乘進每一項，得到 <strong style="color:#34d399;">${ans}</strong> 公分。`
+        ],
+        scaffolds: [
+          `先算「長 ＋ 寬」得到半個周長，別忘了長方形有兩條長和兩條寬。`,
+          `周長框架：<strong style="color:#fcd34d;">□ × [(${a}<span class="math-var">x</span> + ${b}) + (${c}<span class="math-var">x</span> − ${d})]</strong>，先把中括號內合併。`,
+          `長＋寬整理為 ${fmtLinear(a + c, b - d)}，最後把外面的 2 用分配律同時乘給一次項與常數項。`
+        ],
+        solution: `<strong>逐步化簡：</strong>長方形周長 = 2 × [(${a}<span class="math-var">x</span> + ${b}) + (${c}<span class="math-var">x</span> − ${d})] = 2(${fmtLinear(a + c, b - d)}) = <strong style="color:#34d399;">${ans}</strong> 公分。`
+      };
+    }
+
+    /* ========================================================
+       6. 4 種完整結局資料庫 (落魄總裁版：Bad / Normal / Sweet / Queen)
+       ======================================================== */
+    const endingsDB = {
+      bad: {
+        id: 'bad',
+        badgeText: '💔 BAD END 結局一（落魄火葬場・徹底決絕）',
+        location: '📍 國際機場外・傾盆暴雨夜',
+        bgType: 'airport',
+        grayscale: true,
+        fx: 'rain',
+        ceoMood: 'crying',
+        ceoCaption: '顧北車（穿舊西裝暴雨跪地痛哭）',
+        wifeMood: 'cold',
+        wifeCaption: '蘇晚晴（冷漠轉身登機）',
+        title: 'BAD END《餘生再無晚晴》',
+        lineColor: '#e11d48',
+        poem: '「<span style="color:#fda4af; font-weight:800;">遲來的深情比草賤</span>，破產失去帝國還能重來，失去了她卻永遠算不回原點。」',
+        story: '<strong style="color:#fde68a;">🎬 終局旁白：</strong>飛往米蘭的班機衝上雲霄，化作雨夜裡再也追不上的微光。身穿磨損舊西裝的落魄前總裁顧北車，抱著空蕩蕩的木製戒盒跪在暴雨中痛哭——他輸掉了商業帝國，更永遠失去了那個曾經滿眼都是他的蘇晚晴。'
+      },
+      normal: {
+        id: 'normal',
+        badgeText: '📋 NORMAL END 結局二（傲嬌拉扯・留校察看）',
+        location: '📍 晚晴設計工作室・每晚八點零五分',
+        bgType: 'villa',
+        grayscale: false,
+        fx: 'gold',
+        ceoMood: 'tsundere',
+        ceoCaption: '顧北車（每晚八點準時掃空7-11 i珍食）',
+        wifeMood: 'tsundere',
+        wifeCaption: '蘇晚晴（高冷女王・留校察看）',
+        title: 'NORMAL END《落魄前夫追妻記：請先領號碼牌》',
+        lineColor: '#38bdf8',
+        poem: '「想靠每晚包下整家 7-11 的 i珍食就重新轉正？<span style="color:#7dd3fc; font-weight:800;">顧先生，請先去後面領號碼牌排隊！</span>」',
+        story: '<strong style="color:#fde68a;">🎬 終局旁白：</strong>蘇晚晴成了設計界炙手可熱的女總監，而努力打工還債的顧北車每晚八點準時衝去 7-ELEVEN 把整架「i珍食」全包下來送到工作室。從此商界流傳著一則奇聞：昔日高冷的顧總裁，如今每天都提著兩大袋 65 折鮮食在前妻樓下乖乖排隊領號碼牌。'
+      },
+      sweet: {
+        id: 'sweet',
+        badgeText: '🌸 SWEET END 結局三（東山再起・破鏡重圓）',
+        location: '📍 櫻花設計展廳・星光重逢夜',
+        bgType: 'sweet',
+        grayscale: false,
+        fx: 'petal',
+        ceoMood: 'happy',
+        ceoCaption: '顧北車（東山再起・溫柔深情）',
+        wifeMood: 'happy',
+        wifeCaption: '蘇晚晴（傲嬌破防・甜蜜微笑）',
+        title: 'SWEET END《遲來的偏愛：餘生請多指教》',
+        lineColor: '#f472b6',
+        poem: '「從一無所有到重新站在妳身邊，<span style="color:#f9a8d4; font-weight:800;">這一次，換我用餘生把妳寵成公主。</span>」',
+        story: '<strong style="color:#fde68a;">🎬 終局旁白：</strong>經歷破產低谷與火葬場洗禮後，顧北車憑藉實力重新創業成功。在櫻花紛飛的慈善設計展上，他單膝跪地為蘇晚晴戴上那枚刻有生日縮寫的銀戒——蘇晚晴紅著臉別過頭：「看在你還算誠懇的份上，勉強再給你一次機會！」'
+      },
+      queen: {
+        id: 'queen',
+        badgeText: '👑 QUEEN END 結局四（收購顧氏・豪門女王）',
+        location: '📍 原顧氏集團總部頂樓・蘇氏帝國',
+        bgType: 'queen',
+        grayscale: false,
+        fx: 'crown',
+        ceoMood: 'shocked',
+        ceoCaption: '顧北車（震驚仰望前妻新任董事長）',
+        wifeMood: 'queen',
+        wifeCaption: '蘇晚晴（頭戴皇冠・商界女王）',
+        title: 'QUEEN END《別追了，我就是豪門！》',
+        lineColor: '#fbbf24',
+        poem: '「曾經你對我愛理不理，<span style="color:#fde68a; font-weight:800;">如今你破產的整棟集團大樓，都已歸我名下！</span>」',
+        story: '<strong style="color:#fde68a;">🎬 終局旁白：</strong>蘇晚晴沒有回頭，而是憑藉過人的設計與商業手腕一舉收購了破產重組的顧氏集團！剪綵典禮當天，蘇晚晴頭戴皇冠站在總部落地窗前，對著前來應徵設計顧問的顧北車微微一笑：「顧先生，履歷放桌上，明天準時上班。」'
+      }
+    };
+
+    /* ========================================================
+       7. 遊戲核心狀態管理、選項洗牌、命運抉擇與結局判定
+       ======================================================== */
+    let episodes = [];
+    let currentEp = 0;
+    let currentLine = 0;
+    let regretScore = 0;
+    let heartScore = 0;
+    let firstTryCorrectCount = 0;
+    let hasAttemptedCurrent = false;
+    let isSolvedCurrent = false;
+    let lastCorrectPos = -1;
+    let pathVotes = { cold: 0, warm: 0, queen: 0, sweet: 0 };
+    let activeBranchPending = false;
+    let unlockedEndingId = 'bad';
+    let currentPhase = 'cover';
+    let tutorActive = false;
+    let tutorStepIdx = 0;
+    let tutorShowAll = false;
+    let tutorWrongTip = '';
+    let scaffoldActive = false;
+    let scaffoldTier = 0;
+    let scaffoldShowAll = false;
+    let usedScaffoldCurrent = false;
+
+    function shuffleEpisodeOptions(ep) {
+      const arr = [...ep.options];
+      for (let attempt = 0; attempt < 25; attempt++) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        const correctIdx = arr.findIndex((o) => o.correct);
+        if (correctIdx !== lastCorrectPos) {
+          break;
+        }
+      }
+      lastCorrectPos = arr.findIndex((o) => o.correct);
+      ep.options = arr;
+    }
+
+    function generateAllEpisodes() {
+      lastCorrectPos = -1;
+      const list = [];
+      for (let i = 0; i < 10; i++) {
+        const ep = generateSingleEpisode(i);
+        shuffleEpisodeOptions(ep);
+        list.push(ep);
+      }
+      return list;
+    }
+
+    function resetQuestionHelpers() {
+      tutorActive = false;
+      tutorStepIdx = 0;
+      tutorShowAll = false;
+      tutorWrongTip = '';
+      scaffoldActive = false;
+      scaffoldTier = 0;
+      scaffoldShowAll = false;
+      usedScaffoldCurrent = false;
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-regret').textContent = regretScore;
+      document.getElementById('hud-heart').textContent = heartScore;
+
+      const labelEl = document.getElementById('hud-ep-label');
+      if (currentPhase === 'cover') {
+        labelEl.textContent = '序幕 • 10幕挑戰';
+      } else if (currentPhase === 'ending') {
+        labelEl.textContent = '終局 • 結局圖鑑';
+      } else {
+        labelEl.textContent = `EP.${String(currentEp + 1).padStart(2, '0')} / 10`;
+      }
+
+      const lampsEl = document.getElementById('hud-lamps');
+      lampsEl.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'hud-lamp';
+        if (currentPhase === 'ending' || i < currentEp || (i === currentEp && isSolvedCurrent)) {
+          dot.classList.add('done');
+        } else if (i === currentEp && currentPhase !== 'cover') {
+          dot.classList.add('current');
+        }
+        lampsEl.appendChild(dot);
+      }
+    }
+
+    function showCoverScreen() {
+      currentPhase = 'cover';
+      document.getElementById('cover-screen').style.display = 'flex';
+      document.getElementById('story-phase').classList.remove('active');
+      document.getElementById('math-phase').classList.remove('active');
+      document.getElementById('branch-phase').classList.remove('active');
+      document.getElementById('ending-screen').classList.remove('active');
+      applySceneBg('villa');
+      setParticles('gold');
+      document.getElementById('cover-ceo-holder').innerHTML = getCharacterSVG('gu', 'sad', false);
+      document.getElementById('cover-wife-holder').innerHTML = getCharacterSVG('su', 'tsundere', false);
+      updateHUD();
+    }
+
+    function startStory() {
+      episodes = generateAllEpisodes();
+      currentEp = 0;
+      currentLine = 0;
+      regretScore = 0;
+      heartScore = 0;
+      firstTryCorrectCount = 0;
+      hasAttemptedCurrent = false;
+      isSolvedCurrent = false;
+      activeBranchPending = false;
+      pathVotes = { cold: 0, warm: 0, queen: 0, sweet: 0 };
+      resetQuestionHelpers();
+      showStoryPhase();
+    }
+
+    function showStoryPhase() {
+      const ep = episodes[currentEp];
+      if (!ep) {
+        showEndingScreen();
+        return;
+      }
+      currentPhase = 'story';
+      document.getElementById('cover-screen').style.display = 'none';
+      document.getElementById('math-phase').classList.remove('active');
+      document.getElementById('branch-phase').classList.remove('active');
+      document.getElementById('ending-screen').classList.remove('active');
+      document.getElementById('story-phase').classList.add('active');
+
+      applySceneBg(ep.bgType);
+      setParticles(ep.fx);
+      document.getElementById('left-ep-code').textContent = ep.epCode;
+      document.getElementById('left-ep-name').textContent = ep.epName;
+      document.getElementById('left-mood-badge').textContent = ep.moodLabel;
+      renderStoryDialogue();
+      updateHUD();
+    }
+
+    function renderStoryDialogue() {
+      const ep = episodes[currentEp];
+      const line = ep.lines[currentLine] || ep.lines[0];
+      const otherLine = ep.lines.find((l) => l.charId !== line.charId);
+
+      const badge = document.getElementById('speaker-name-badge');
+      badge.textContent = line.speaker;
+      badge.style.background = line.badgeBg;
+      document.getElementById('speaker-role-text').textContent = line.role;
+      document.getElementById('dialogue-speech-text').textContent = line.text;
+      document.getElementById('dialogue-monologue').textContent = line.thought;
+      document.getElementById('dialogue-page-num').textContent = `台詞 ${currentLine + 1}/${ep.lines.length}`;
+
+      const isLast = currentLine >= ep.lines.length - 1;
+      document.getElementById('prev-line-btn').disabled = currentLine === 0;
+      document.getElementById('next-line-btn').textContent = isLast ? '進入解題挑戰 ▶' : '下一句 ▶';
+      document.getElementById('vn-hint-text').textContent = isLast
+        ? '▼ 點擊對話框任意處或按空白鍵進入解題挑戰'
+        : '▼ 點擊對話框任意處或按空白鍵繼續下一句';
+      document.getElementById('emotion-float-pill').textContent = moodTextMap[line.mood] || '劇情演出';
+
+      const guMood = line.charId === 'gu' ? line.mood : (otherLine ? otherLine.mood : 'sad');
+      const suMood = line.charId === 'su' ? line.mood : (otherLine ? otherLine.mood : 'tsundere');
+      const guEl = document.getElementById('story-actor-gu');
+      const suEl = document.getElementById('story-actor-su');
+      guEl.innerHTML = getCharacterSVG('gu', guMood, false);
+      suEl.innerHTML = getCharacterSVG('su', suMood, false);
+      guEl.className = `cast-actor ${line.charId === 'gu' ? 'speaking' : 'listening'}`;
+      suEl.className = `cast-actor ${line.charId === 'su' ? 'speaking' : 'listening'}`;
+    }
+
+    function advanceStoryDialogue() {
+      const ep = episodes[currentEp];
+      if (!ep) return;
+      if (currentLine < ep.lines.length - 1) {
+        currentLine++;
+        renderStoryDialogue();
+      } else {
+        showMathPhase();
+      }
+    }
+
+    function prevStoryDialogue() {
+      if (currentLine > 0) {
+        currentLine--;
+        renderStoryDialogue();
+      }
+    }
+
+    function renderQuestionAvatar(charId, charName, mood) {
+      const frame = document.getElementById('question-avatar-frame');
+      if (charId === 'su') {
+        frame.classList.add('su-theme');
+      } else {
+        frame.classList.remove('su-theme');
+      }
+      frame.innerHTML = getCharacterSVG(charId, mood, true);
+      document.getElementById('question-avatar-label').textContent = charName;
+    }
+
+    function updateScaffoldButtonUI() {
+      const ep = episodes[currentEp];
+      const total = ep && ep.scaffolds ? ep.scaffolds.length : 3;
+      const btn = document.getElementById('call-gu-scaffold-btn');
+      btn.textContent = `🙋 呼叫顧北車・鷹架提示 (${scaffoldTier}/${total}) [H]`;
+      btn.disabled = isSolvedCurrent;
+    }
+
+    function renderOptions(ep) {
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      ep.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        if (isSolvedCurrent) {
+          btn.disabled = true;
+          if (opt.correct) {
+            btn.classList.add('is-correct');
+          }
+        }
+        btn.innerHTML = `
+          <div class="choice-left-group">
+            <span class="choice-circle-badge">${letters[idx]}</span>
+            <span class="choice-math-content">${opt.html}</span>
+          </div>
+          <div class="choice-status-tag">
+            <span class="key-cap">鍵盤 ${idx + 1}</span>
+          </div>
+        `;
+        btn.onclick = () => selectOption(idx);
+        grid.appendChild(btn);
+      });
+    }
+
+    function showMathPhase() {
+      const ep = episodes[currentEp];
+      if (!ep) return;
+      currentPhase = 'math';
+      document.getElementById('cover-screen').style.display = 'none';
+      document.getElementById('story-phase').classList.remove('active');
+      document.getElementById('branch-phase').classList.remove('active');
+      document.getElementById('ending-screen').classList.remove('active');
+      document.getElementById('math-phase').classList.add('active');
+
+      applySceneBg(ep.bgType);
+      setParticles(ep.fx);
+      document.getElementById('math-ep-title').textContent = `${ep.epCode} ｜ ${ep.epName}`;
+      document.getElementById('math-skill-badge').textContent = ep.skill;
+      document.getElementById('question-stem').innerHTML = ep.stem;
+
+      renderQuestionAvatar(ep.qAvatarChar, ep.qAvatarName, ep.qAvatarMood);
+      renderOptions(ep);
+      updateScaffoldButtonUI();
+
+      const fbBox = document.getElementById('feedback-box');
+      const fbContent = document.getElementById('feedback-content');
+      const fbSub = document.getElementById('feedback-subhint');
+      const tutorCtrls = document.getElementById('tutor-controls');
+      const nextBtn = document.getElementById('next-ep-btn');
+
+      if (isSolvedCurrent) {
+        fbBox.className = 'feedback-box state-correct';
+        fbContent.innerHTML = ep.solution;
+        fbSub.textContent = '已完成本幕化簡挑戰';
+        tutorCtrls.style.display = 'none';
+        nextBtn.disabled = false;
+        nextBtn.classList.add('ready');
+        nextBtn.textContent = ep.branchChoice
+          ? '進入命運分歧 ▶'
+          : (currentEp >= episodes.length - 1 ? '查看最終結局 ▶' : '解鎖下一幕 ▶');
+      } else if (tutorActive) {
+        renderGuTutorBox();
+      } else if (scaffoldActive) {
+        renderGuScaffoldBox();
+      } else {
+        fbBox.className = 'feedback-box';
+        fbContent.innerHTML = '💡 請選出正確的一元一次式列式或化簡結果（點擊選項或按鍵盤 1～4）。卡關可點右上角呼叫<strong>顧北車</strong>給鷹架提示，答錯也會逐步教學！';
+        fbSub.textContent = '首次答對可得 +100 悔恨值（搭配鷹架首答額外 +20 心動值）';
+        tutorCtrls.style.display = 'none';
+        nextBtn.disabled = true;
+        nextBtn.classList.remove('ready');
+        nextBtn.textContent = '解鎖下一幕 ▶';
+      }
+
+      updateHUD();
+    }
+
+    function selectOption(idx) {
+      if (isSolvedCurrent) return;
+      const ep = episodes[currentEp];
+      const opt = ep && ep.options[idx];
+      if (!opt) return;
+
+      const btns = document.querySelectorAll('#options-grid .choice-btn');
+      const clickedBtn = btns[idx];
+      if (clickedBtn && clickedBtn.disabled) return;
+
+      const fbBox = document.getElementById('feedback-box');
+      const fbContent = document.getElementById('feedback-content');
+      const fbSub = document.getElementById('feedback-subhint');
+      const tutorCtrls = document.getElementById('tutor-controls');
+      const nextBtn = document.getElementById('next-ep-btn');
+
+      if (opt.correct) {
+        isSolvedCurrent = true;
+        tutorActive = false;
+        btns.forEach((b) => {
+          b.disabled = true;
+        });
+        if (clickedBtn) {
+          clickedBtn.classList.add('is-correct');
+        }
+        playSFX(true);
+        renderQuestionAvatar(ep.qAvatarChar, ep.qAvatarName, ep.rightAvatarMood);
+
+        let rewardText = '已完成本幕挑戰，可繼續下一幕';
+        if (!hasAttemptedCurrent) {
+          firstTryCorrectCount++;
+          regretScore += 100;
+          if (usedScaffoldCurrent) {
+            heartScore += 20;
+            regretScore += 80;
+            rewardText = '✨ 善用鷹架一次答對！悔恨值 +180、心動值 +20';
+          } else {
+            rewardText = '✨ 首次作答全對！悔恨值 +100';
+          }
+        }
+
+        fbBox.className = 'feedback-box state-correct';
+        fbContent.innerHTML = ep.solution;
+        fbSub.textContent = rewardText;
+        tutorCtrls.style.display = 'none';
+        nextBtn.disabled = false;
+        nextBtn.classList.add('ready');
+        nextBtn.textContent = ep.branchChoice
+          ? '進入命運分歧 ▶'
+          : (currentEp >= episodes.length - 1 ? '查看最終結局 ▶' : '解鎖下一幕 ▶');
+        updateScaffoldButtonUI();
+        updateHUD();
+      } else {
+        hasAttemptedCurrent = true;
+        if (clickedBtn) {
+          clickedBtn.classList.add('is-wrong');
+          clickedBtn.disabled = true;
+        }
+        playSFX(false);
+        renderQuestionAvatar('gu', '顧北車', ep.wrongAvatarMood || 'shocked');
+        tutorActive = true;
+        tutorStepIdx = 0;
+        tutorShowAll = false;
+        tutorWrongTip = opt.wrongTip || '顧北車輕聲說：「別急，我一步步算給你看！」';
+        renderGuTutorBox();
+      }
+    }
+
+    function rerollCurrentQuestion() {
+      const fresh = generateSingleEpisode(currentEp);
+      shuffleEpisodeOptions(fresh);
+      episodes[currentEp] = fresh;
+      hasAttemptedCurrent = false;
+      isSolvedCurrent = false;
+      resetQuestionHelpers();
+      showMathPhase();
+    }
+
+    function callGuScaffold() {
+      if (isSolvedCurrent) return;
+      const ep = episodes[currentEp];
+      const list = ep && ep.scaffolds ? ep.scaffolds : [];
+      if (!list.length) return;
+
+      usedScaffoldCurrent = true;
+      if (!scaffoldActive) {
+        scaffoldActive = true;
+        scaffoldTier = 1;
+        scaffoldShowAll = false;
+      } else if (scaffoldTier < list.length) {
+        scaffoldTier++;
+      } else {
+        scaffoldShowAll = !scaffoldShowAll;
+      }
+
+      renderQuestionAvatar('gu', '顧北車', 'sad');
+      updateScaffoldButtonUI();
+      if (!tutorActive) {
+        renderGuScaffoldBox();
+      }
+    }
+
+    function renderGuScaffoldBox() {
+      const ep = episodes[currentEp];
+      const list = ep && ep.scaffolds ? ep.scaffolds : [];
+      const tierNames = ['第 1 層・方向線索', '第 2 層・挖空框架', '第 3 層・易錯提醒'];
+      const fbBox = document.getElementById('feedback-box');
+      const fbContent = document.getElementById('feedback-content');
+      const fbSub = document.getElementById('feedback-subhint');
+      const tutorCtrls = document.getElementById('tutor-controls');
+
+      fbBox.className = 'feedback-box state-wrong';
+      let bodyHTML = '';
+      if (scaffoldShowAll) {
+        bodyHTML = list.slice(0, Math.max(1, scaffoldTier)).map((txt, i) => `
+          <div style="margin-bottom:4px;"><strong style="color:#fcd34d;">${tierNames[i] || `提示 ${i + 1}`}：</strong>${txt}</div>
+        `).join('');
+      } else {
+        const idx = Math.max(0, Math.min(scaffoldTier - 1, list.length - 1));
+        bodyHTML = `<strong style="color:#fcd34d;">${tierNames[idx] || `提示 ${idx + 1}`}：</strong>${list[idx]}`;
+      }
+
+      fbContent.innerHTML = `
+        <div class="tutor-layout">
+          <div class="tutor-main">
+            <div class="tutor-header-row">
+              <span class="tutor-badge">🙋 顧北車・鷹架提示</span>
+              <span class="tutor-wrong-tip">「我只給線索不直接破題，最後一步交給妳！」</span>
+            </div>
+            <div class="tutor-step-card">${bodyHTML}</div>
+          </div>
+        </div>
+      `;
+      fbSub.textContent = `已開啟 ${scaffoldTier}/${list.length} 層鷹架（仍可再點選項作答）`;
+      tutorCtrls.style.display = 'flex';
+      tutorCtrls.innerHTML = `
+        <button type="button" class="tutor-ctrl-btn" onclick="toggleAllScaffolds()">${scaffoldShowAll ? '只看目前層級' : '展開已解鎖提示'}</button>
+        <button type="button" class="tutor-ctrl-btn primary" ${scaffoldTier >= list.length ? 'disabled' : ''} onclick="callGuScaffold()">下一層提示 ▶</button>
+      `;
+    }
+
+    function renderGuTutorBox() {
+      const ep = episodes[currentEp];
+      const steps = ep && ep.tutorSteps ? ep.tutorSteps : [];
+      const fbBox = document.getElementById('feedback-box');
+      const fbContent = document.getElementById('feedback-content');
+      const fbSub = document.getElementById('feedback-subhint');
+      const tutorCtrls = document.getElementById('tutor-controls');
+
+      fbBox.className = 'feedback-box state-wrong';
+      const pillsHTML = steps.map((_, i) => {
+        const cls = i === tutorStepIdx ? 'active' : (i < tutorStepIdx ? 'done' : '');
+        return `<button type="button" class="tutor-step-pill ${cls}" onclick="gotoTutorStep(${i})">步驟 ${i + 1}</button>`;
+      }).join('');
+
+      const stepBody = tutorShowAll
+        ? steps.map((s, i) => `<div><strong style="color:#fcd34d;">步驟 ${i + 1}：</strong>${s}</div>`).join('')
+        : `<strong style="color:#fcd34d;">步驟 ${tutorStepIdx + 1}/${steps.length}：</strong>${steps[tutorStepIdx] || ''}`;
+
+      fbContent.innerHTML = `
+        <div class="tutor-layout">
+          <div class="tutor-main">
+            <div class="tutor-header-row">
+              <span class="tutor-badge">👨‍🏫 顧北車逐步教學</span>
+              <span class="tutor-wrong-tip">${tutorWrongTip}</span>
+              <div class="tutor-step-pills">${pillsHTML}</div>
+            </div>
+            <div class="tutor-step-card">${stepBody}</div>
+          </div>
+        </div>
+      `;
+      fbSub.textContent = '看完教學後，請直接再點一次正確選項！';
+      tutorCtrls.style.display = 'flex';
+      tutorCtrls.innerHTML = `
+        <button type="button" class="tutor-ctrl-btn" ${tutorStepIdx === 0 ? 'disabled' : ''} onclick="prevTutorStep()">◀ 上一步</button>
+        <button type="button" class="tutor-ctrl-btn primary" ${tutorStepIdx >= steps.length - 1 ? 'disabled' : ''} onclick="nextTutorStep()">下一步教學 ▶</button>
+        <button type="button" class="tutor-ctrl-btn" onclick="toggleAllTutorSteps()">${tutorShowAll ? '單步檢視' : '展開全部步驟'}</button>
+      `;
+    }
+
+    function nextTutorStep() {
+      const ep = episodes[currentEp];
+      if (!ep || !ep.tutorSteps) return;
+      if (tutorStepIdx < ep.tutorSteps.length - 1) {
+        tutorStepIdx++;
+        tutorShowAll = false;
+        renderGuTutorBox();
+      }
+    }
+
+    function prevTutorStep() {
+      if (tutorStepIdx > 0) {
+        tutorStepIdx--;
+        tutorShowAll = false;
+        renderGuTutorBox();
+      }
+    }
+
+    function gotoTutorStep(idx) {
+      tutorStepIdx = idx;
+      tutorShowAll = false;
+      renderGuTutorBox();
+    }
+
+    function toggleAllTutorSteps() {
+      tutorShowAll = !tutorShowAll;
+      renderGuTutorBox();
+    }
+
+    function toggleAllScaffolds() {
+      if (!tutorActive && !scaffoldActive) return;
+      scaffoldShowAll = !scaffoldShowAll;
+      renderGuScaffoldBox();
+    }
+
+    function goNextEpisode() {
+      if (!isSolvedCurrent) return;
+      const ep = episodes[currentEp];
+      if (ep && ep.branchChoice) {
+        showBranchChoice(ep.branchChoice);
+        return;
+      }
+      currentEp++;
+      if (currentEp < episodes.length) {
+        currentLine = 0;
+        hasAttemptedCurrent = false;
+        isSolvedCurrent = false;
+        resetQuestionHelpers();
+        showStoryPhase();
+      } else {
+        showEndingScreen();
+      }
+    }
+
+    function showBranchChoice(branch) {
+      currentPhase = 'branch';
+      activeBranchPending = true;
+      document.getElementById('story-phase').classList.remove('active');
+      document.getElementById('math-phase').classList.remove('active');
+      document.getElementById('ending-screen').classList.remove('active');
+      document.getElementById('branch-phase').classList.add('active');
+
+      document.getElementById('branch-step-label').textContent = branch.stepLabel;
+      document.getElementById('branch-actor-gu').innerHTML = getCharacterSVG('gu', 'sad', false);
+      document.getElementById('branch-actor-su').innerHTML = getCharacterSVG('su', 'tsundere', false);
+      document.getElementById('branch-prompt-text').textContent = branch.prompt;
+
+      const btnList = document.getElementById('branch-btn-list');
+      btnList.innerHTML = '';
+      btnList.style.display = 'grid';
+      document.getElementById('branch-reaction-area').style.display = 'none';
+
+      branch.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.className = 'branch-opt-btn';
+        btn.innerHTML = `
+          <div class="branch-opt-title">${opt.title}</div>
+          <div class="branch-opt-tag">${opt.tag}</div>
+        `;
+        btn.onclick = () => chooseBranch(opt);
+        btnList.appendChild(btn);
+      });
+    }
+
+    function chooseBranch(choice) {
+      if (!choice) return;
+      regretScore += choice.regretDelta || 0;
+      heartScore += choice.heartDelta || 0;
+      if (choice.pathVote && Object.prototype.hasOwnProperty.call(pathVotes, choice.pathVote)) {
+        pathVotes[choice.pathVote]++;
+      }
+      activeBranchPending = false;
+
+      document.getElementById('branch-btn-list').style.display = 'none';
+      const reactionArea = document.getElementById('branch-reaction-area');
+      reactionArea.style.display = 'flex';
+      document.getElementById('branch-reaction-speech').textContent = `${choice.reactionSpeaker}：${choice.reactionText}`;
+      document.getElementById('branch-reaction-thought').textContent = choice.reactionThought;
+
+      if (choice.reactionChar === 'gu') {
+        document.getElementById('branch-actor-gu').innerHTML = getCharacterSVG('gu', choice.reactionMood || 'sad', false);
+      } else {
+        document.getElementById('branch-actor-su').innerHTML = getCharacterSVG('su', choice.reactionMood || 'tsundere', false);
+      }
+      updateHUD();
+    }
+
+    function proceedAfterBranch() {
+      currentEp++;
+      if (currentEp < episodes.length) {
+        currentLine = 0;
+        hasAttemptedCurrent = false;
+        isSolvedCurrent = false;
+        resetQuestionHelpers();
+        showStoryPhase();
+      } else {
+        showEndingScreen();
+      }
+    }
+
+    function resolveEndingId() {
+      if (pathVotes.queen >= 1 && regretScore >= 600 && heartScore < 300) {
+        return 'queen';
+      }
+      if (pathVotes.sweet >= 1 && heartScore >= 300) {
+        return 'sweet';
+      }
+      if (heartScore >= 140) {
+        return 'normal';
+      }
+      return 'bad';
+    }
+
+    function showEndingScreen() {
+      currentPhase = 'ending';
+      unlockedEndingId = resolveEndingId();
+      document.getElementById('cover-screen').style.display = 'none';
+      document.getElementById('story-phase').classList.remove('active');
+      document.getElementById('math-phase').classList.remove('active');
+      document.getElementById('branch-phase').classList.remove('active');
+      document.getElementById('ending-screen').classList.add('active');
+
+      document.getElementById('final-correct-num').textContent = firstTryCorrectCount;
+      document.getElementById('final-regret-num').textContent = regretScore;
+      document.getElementById('final-heart-num').textContent = heartScore;
+
+      const rankEl = document.getElementById('final-title-rank');
+      if (firstTryCorrectCount >= 9) {
+        rankEl.textContent = '🏆 稱號【數學滿級・虐戀操盤手】';
+      } else if (firstTryCorrectCount >= 6) {
+        rankEl.textContent = '✨ 稱號【化簡達人・傲嬌鑑賞家】';
+      } else {
+        rankEl.textContent = '📘 稱號【火葬場實習生・越算越熟練】';
+      }
+
+      previewEnding(unlockedEndingId);
+      updateHUD();
+    }
+
+    function previewEnding(endId) {
+      const data = endingsDB[endId] || endingsDB.bad;
+      ['bad', 'normal', 'sweet', 'queen'].forEach((id) => {
+        const tab = document.getElementById(`tab-${id}`);
+        if (tab) {
+          tab.classList.toggle('active', id === data.id);
+        }
+      });
+
+      applySceneBg(data.bgType);
+      const bg = document.getElementById('scene-bg');
+      if (data.grayscale) {
+        bg.classList.add('grayscale-bg');
+      } else {
+        bg.classList.remove('grayscale-bg');
+      }
+      setParticles(data.fx);
+
+      document.getElementById('ending-route-badge').textContent = data.id === unlockedEndingId
+        ? `${data.badgeText}（本局解鎖）`
+        : `${data.badgeText}（圖鑑預覽）`;
+      document.getElementById('ending-location-text').textContent = data.location;
+      document.getElementById('ending-ceo-art').innerHTML = getCharacterSVG('gu', data.ceoMood, false);
+      document.getElementById('ending-ceo-caption').textContent = data.ceoCaption;
+      document.getElementById('ending-wife-avatar').innerHTML = getCharacterSVG('su', data.wifeMood, true);
+      document.getElementById('ending-wife-caption').textContent = data.wifeCaption;
+      document.getElementById('ending-title-text').textContent = data.title;
+      document.getElementById('ending-divider').style.background = data.lineColor;
+      document.getElementById('ending-poem-text').innerHTML = data.poem;
+      document.getElementById('ending-story-note').innerHTML = data.story;
+    }
+
+    function restartStory() {
+      regretScore = 0;
+      heartScore = 0;
+      firstTryCorrectCount = 0;
+      hasAttemptedCurrent = false;
+      isSolvedCurrent = false;
+      activeBranchPending = false;
+      tutorActive = false;
+      tutorStepIdx = 0;
+      tutorShowAll = false;
+      scaffoldActive = false;
+      scaffoldTier = 0;
+      scaffoldShowAll = false;
+      usedScaffoldCurrent = false;
+      pathVotes = { cold: 0, warm: 0, queen: 0, sweet: 0 };
+      showCoverScreen();
+    }
+
+    /* 鍵盤快捷操作：劇情頁推進台詞、解題頁 1~4 作答與逐步教學 */
+    document.addEventListener('keydown', (e) => {
+      if (currentPhase === 'story') {
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          advanceStoryDialogue();
+        } else if (e.key === 'ArrowLeft') {
+          prevStoryDialogue();
+        }
+        return;
+      }
+
+      if (currentPhase === 'branch' && !activeBranchPending) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          proceedAfterBranch();
+        }
+        return;
+      }
+
+      if (currentPhase !== 'math') return;
+
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        selectOption(idx);
+      } else if (e.key === 'h' || e.key === 'H') {
+        callGuScaffold();
+      } else if (e.key === 'Enter') {
+        const nextBtn = document.getElementById('next-ep-btn');
+        if (nextBtn && !nextBtn.disabled) {
+          goNextEpisode();
+        } else if (tutorActive) {
+          nextTutorStep();
+        } else if (scaffoldActive) {
+          callGuScaffold();
+        }
+      }
+    });
+
+    fitStageScale();
+    showCoverScreen();
+    loopParticles();
+  </script>
+</body>
+</html>
